@@ -1,3 +1,6 @@
+/* Keep the .link and .btn-regular-dark definitions in the same Tailwind pass as @apply. */
+@import "./main.css";
+
 .custom-md {
     h1 {
         @apply text-3xl;
