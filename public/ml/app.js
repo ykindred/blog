@@ -42,7 +42,7 @@ function night(){return document.documentElement.dataset.theme==='dark'}
 function cur(){return state.done.includes(state.last)?(COURSE.find(c=>!state.done.includes(c.id))||chapter(state.last)):chapter(state.last)||COURSE[0]}
 const chapterNames=()=>COURSE.map(c=>`<option value="${c.id}">${pad(c.id)} · ${esc(c.title)}</option>`).join('');
 const navGroups=[
- ['学习',[['home','学习首页','house'],['plan','三天计划','calendar-days'],['course','课程目录','book-open'],['map','知识图谱','workflow'],['labs','交互实验','flask-conical'],['videos','视频讲解','circle-play']]],
+ ['学习',[['home','学习首页','house'],['sprint','三小时速成','timer'],['plan','三天计划','calendar-days'],['course','课程目录','book-open'],['map','知识图谱','workflow'],['labs','交互实验','flask-conical'],['videos','视频讲解','circle-play']]],
  ['练习',[['quiz','在线题库','notebook-pen'],['wrong','错题本','bookmark-check'],['exam','模拟考试','timer']]],
  ['复习',[['formula','公式速查','square-function'],['terms','术语索引','library-big'],['recap','考前回顾','scan-line'],['evidence','考点对照','files']]]];
 const titles={...Object.fromEntries(navGroups.flatMap(g=>g[1]).map(x=>x.slice(0,2))),data:'学习数据',read:'章节阅读',lab:'交互实验',sources:'题目来源',history:'答题记录',review:'模拟考试复盘',list:'闭卷自查'};
@@ -52,7 +52,7 @@ function renderNav(){
  <div class="navinner">${navGroups.map(([h,items])=>`<div class="group"><div class="caption">${h}</div>${items.map(([k,s,i])=>`<a href="#${k}" ${active===k?'aria-current="page"':''}>${ico(i,18)}${s}${k==='wrong'&&wrongIds().length?'<b class="count">'+wrongIds().length+'</b>':''}</a>`).join('')}</div>`).join('')}</div>
  <div class="navfoot"><a href="#data" ${active==='data'?'aria-current="page"':''}>${ico('chart-no-axes-column',18)}学习数据${ico('chevron-right',15)}</a>
  <a href="/">${ico('arrow-left',18)}返回博客</a></div>`;
- $('#top').innerHTML=`<div class="row crumb">${mini('显示或收起导航','panel-left','menu')}<span class="vline"></span>${route==='read'?'<a href="#course">课程目录</a><span class="divider">/</span><span class="current-page">'+pad(arg)+' · '+esc(chapter(arg)?.title)+'</span>':titles[route]||titles.home}</div>
+ $('#top').innerHTML=`<div class="row crumb">${mini('显示或收起导航','panel-left','menu')}<span class="vline"></span>${sprint.returnLink()||(route==='read'?'<a href="#course">课程目录</a><span class="divider">/</span><span class="current-page">'+pad(arg)+' · '+esc(chapter(arg)?.title)+'</span>':titles[route]||titles.home)}</div>
  <div class="row utilities">${state.live&&route!=='exam'?'<a class="examtag" href="#exam">续考</a>':''}<button class="search-button" data-act="search" aria-label="搜索站内内容">${ico('search',16)}<span>搜索课程、公式、题目</span><kbd>Ctrl K</kbd></button>${mini(night()?'浅色模式':'深色模式',night()?'sun':'moon','theme') }${mini('学习偏好与备份','settings-2','settings')}</div>`
 }
 function heroArt(){
@@ -91,10 +91,11 @@ function home(){
  const c=cur(),num=state.done.length,percent=Math.round(num/COURSE.length*100),d=homeDay||day(c.id),stats=results(),started=Object.keys(state.seen).length>0;
  return `<section class="hero">${heroArt()}<div class="herocopy"><div class="eyebrow"><b></b>同济大学 <em></em> 100237</div>
  <h1>机器学习期末速成</h1>
- <div class="facts"><span>${ico('calendar-days',16)}三天学习</span><i></i><span>${ico('book-open',16)}${COURSE.length} 章课程</span><i></i><span>${ico('flask-conical',16)}${labList().length} 个实验</span></div>
- <div class="row">${link((started?'继续学习':'开始学习')+ico('arrow-right',17),toSection(c.id,state.place[c.id]||0),'','primary')}${link('查看计划','plan','calendar-range','ghost soft')}</div></div></section>
+ <div class="facts"><span>${ico('book-open',16)}${COURSE.length} 章课程</span><i></i><span>${ico('pencil',16)}${BANK.length} 道练习</span><i></i><span>${ico('flask-conical',16)}${labList().length} 个实验</span></div>
+ <div class="row">${link('三小时速成'+ico('arrow-right',17),'sprint','','primary')}${link(started?'继续精读':'三天精读',toSection(c.id,state.place[c.id]||0),'book-open','ghost soft')}</div></div></section>
+ ${sprint.data().last?sprint.summary():''}
  <div class="homegrid">
- <div class="homechapters"><div class="row between heading"><h2>学习路线</h2>${link('全部课程'+ico('arrow-up-right',15),'course','','plain')}</div>
+ <div class="homechapters"><div class="row between wrap heading"><h2>三天精读</h2><div class="row">${link('三天计划','plan','calendar-days','plain')}${link('全部课程'+ico('arrow-up-right',15),'course','','plain')}</div></div>
  <div class="panel routebox"><div class="routetop">${dayTabs(d)}<span class="muted">${duration(mins(daily(d)))}</span></div>
  <h3>${DAY[d-1]}</h3>${daily(d).map(x=>chapterRow(x,x===c)).join('')}</div></div>
  <div class="rightcol"><div class="row between heading"><h2>学习进度</h2>${link('详情'+ico('chevron-right',14),'data','','plain')}</div>
@@ -323,6 +324,7 @@ function progressPage(){
  const rs=results();
  return head('个人记录','学习数据','当前浏览器会在本站保存你的学习进度和作答记录。如果你之前使用离线版或其他设备，可以先在那里导出备份，再在这里导入。',btn('导出备份','export','download','primary')+btn('导入','import','upload'))+
  `<div class="grid3 metrics">${[['已完成章节',state.done.length+' / '+COURSE.length],['已练题目',rs.tried+' / '+BANK.length],['首次正确率',rs.acc],['待重练',wrongIds().length+' 题'],['用过提示',Object.keys(state.hints).length+' 题'],['已交模考',state.exams.length+' 次']].map(([t,s])=>`<div class="panel"><small>${t}</small><h2>${s}</h2></div>`).join('')}</div>
+ ${sprint.summary()}
  <div class="row between wrap space">${link('闭卷自查 · '+prompts.filter(x=>state.memory?.[x.key]===2).length+' / 122','list','list-checks','plain')}${resumeLink()}</div><div class="row between wrap heading"><h2>按章节统计</h2>${link('查看全部答题记录','history','history')}</div><div class="panel table-scroll"><table class="records"><thead><tr><th>章节</th><th>状态</th><th>已练</th><th>首次正确率</th><th>错题</th></tr></thead><tbody>
  ${COURSE.map(c=>{const b=bankFor(c.id),s=results(b);return `<tr><td>${link(pad(c.id)+' · '+esc(c.title),'read/'+c.id,'','plain')}</td><td>${state.done.includes(c.id)?'已完成':state.seen[c.id]?'学习中':'未开始'}</td><td>${s.tried} / ${b.length}</td><td>${s.acc}</td><td>${b.filter(q=>wrongIds().includes(q.id)).length}</td></tr>`}).join('')}</tbody></table></div>
  <h2 class="heading">收藏与笔记</h2><div class="stack">${COURSE.filter(c=>state.flags.includes(c.id)||state.notes[c.id]).map(c=>`<div class="panel">${link(c.title,'read/'+c.id,'bookmark','plain')}<p class="preserve">${esc(state.notes[c.id])}</p></div>`).join('')||blank('还没有收藏或笔记','阅读时在章首收藏，在章末写笔记。')}</div>`
@@ -333,6 +335,7 @@ function settings(){
  <div class="setrow"><h3>学习备份</h3><p class="muted">保存完成状态、作答历史、笔记和模考记录。更换设备或浏览器前请导出。</p><div class="row wrap space">${btn('导出备份','export','download','primary')}${btn('从文件导入','import','upload')}</div></div><div class="row between setrow">${link('学习数据','data','chart-column','plain') }${link('题目来源','sources','book-marked','plain')}</div>`)
 }
 function backup(){
+ sprint.settle();
  const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='机器学习进度-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 let pending;
@@ -341,6 +344,7 @@ $('#restore').onchange=async e=>{
  try{
  const t=JSON.parse(await f.text());
  if(t.version!==1||f.size>30000000||!validBackup(t))throw Error();
+ sprint.clean(t);
  if(!savedQuiz(t.practice,t))delete t.practice;
  t.memory=Object.fromEntries(prompts.map(x=>[x.key,[1,2].includes(t.memory?.[x.key])?t.memory[x.key]:0]));
  pending=t;
@@ -363,6 +367,7 @@ function getSearch(){
  if(searchData)return searchData;
  searchData=[];
  function push(id,title,dest,txt){searchData.push({id,title,dest,txt:String(txt).replace(/<[^>]*>|[*$#|]/g,' ').replace(/\s+/g,' ')})}
+ sprint.search(push);
  COURSE.forEach(c=>{
  c.sections.forEach((s,j)=>push(pad(c.id)+' 正文',c.title+' · '+s.title,toSection(c.id,j),[s.body,s.extra?.title,s.extra?.body,j?'':c.recall.join(' ')].join(' ')));
  c.terms.forEach(([t,x,j])=>push('术语',t,toSection(c.id,j),x));
@@ -384,10 +389,11 @@ function searchBox(){
  };q.oninput();q.onkeydown=e=>{if(e.key==='Enter')$('.searchitem')?.click()}
 }
 function render(){
+ sprint.fromPage(location.hash.slice(1).split('/')[0]);
  clearInterval(tick);stopLabs();$('#pop').close();document.body.classList.remove('navshow');
  [route,arg,part]=(location.hash.slice(1)||'home').split('/');
  document.documentElement.style.setProperty('--read',state.size+'px');
- const views={home,plan,course,map:dependencyGraph,read:readPage,videos:videosPage,terms:()=>references('terms'),formula:()=>references('formula'),recap,data:progressPage,history:historyPage,quiz:quizPage,wrong:wrongPage,exam:examPage,review:examReview,labs:labsPage,lab:labPage,sources:sourcesPage,evidence:evidencePage,list:checklistPage};
+ const views={home,sprint:sprint.view,plan,course,map:dependencyGraph,read:readPage,videos:videosPage,terms:()=>references('terms'),formula:()=>references('formula'),recap,data:progressPage,history:historyPage,quiz:quizPage,wrong:wrongPage,exam:examPage,review:examReview,labs:labsPage,lab:labPage,sources:sourcesPage,evidence:evidencePage,list:checklistPage};
  if(!Object.hasOwn(views,route))route='home';
  document.title=(route==='read'&&chapter(arg)?chapter(arg).title:titles[route])+' · 机器学习期末自习室';
  renderNav();$('#main').innerHTML=views[route]();icons();
@@ -400,6 +406,7 @@ function render(){
   glossaryLinks(chapter(arg));attachMeanExample(chapter(arg));attachBudgetExample(chapter(arg));$('#note').oninput=e=>{state.notes[arg]=e.target.value;save()};
  }
  mountLabs();setupPractice();bindList();
+ if(route==='sprint')sprint.mount();
  if(route==='videos'){
   $('#watchChapter').value=String(chapter(arg)?.id||'');
   for(const el of $$('#watchTime,#watchPlatform,#watchQuery'))el.oninput=showVideos;
@@ -421,6 +428,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const [act,v,w]=b.dataset.act.split(':');
  switch(act){
+ case 'sp':sprint.action(v,w);break;
  case 'menu':document.body.classList.toggle(matchMedia('(max-width: 960px)').matches?'navshow':'collapsed');break;
  case 'theme':{const dark=night();document.documentElement.dataset.theme=dark?'light':'dark';try{localStorage.setItem('ml-theme',dark?'light':'dark')}catch{}renderNav();icons();if($('#pop').open)settings();break}
  case 'day':if(route==='recap')go('recap/'+v);else{homeDay=+v;const y=scrollY;render();scrollTo(0,y)}break;
@@ -433,7 +441,7 @@ document.addEventListener('click',e=>{
  case 'size':state.size=+v;save();document.documentElement.style.setProperty('--read',v+'px');settings();break;
  case 'export':backup();break;
  case 'import':$('#restore').click();break;
- case 'confirmImport':if(pending){state=pending;pending=null;save();resetSession();go('data');notice('已恢复学习进度')}break;
+ case 'confirmImport':if(pending){sprint.halt();state=pending;pending=null;save();resetSession();go('data');notice('已恢复学习进度')}break;
  case 'close':$('#pop').close();break;
  case 'find':$('#searchInput').value=v;$('#searchInput').oninput();break;
  case 'done':case 'flag':{
@@ -447,4 +455,4 @@ $('#shade').onclick=()=>document.body.classList.remove('navshow');
 $('#pop').onclick=e=>{if(e.target===$('#pop')&&(e.offsetX<0||e.offsetY<0||e.offsetX>e.target.clientWidth||e.offsetY>e.target.clientHeight))e.target.close()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchBox()}if(e.key==='Escape')document.body.classList.remove('navshow')});
 window.addEventListener('hashchange',render);window.addEventListener('scroll',whereReading,{passive:true});window.addEventListener('pagehide',save);
-COURSE.sort((a,b)=>a.id-b.id);BANK.sort((a,b)=>a.chapter-b.chapter);render();
+COURSE.sort((a,b)=>a.id-b.id);BANK.sort((a,b)=>a.chapter-b.chapter);sprint.clean(state);render();

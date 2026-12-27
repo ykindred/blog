@@ -8,6 +8,7 @@ function attemptsMap(){
 }
 // 仅记录题号与交互进度。题面从题库读取，导入文件不能注入内容。
 function saveQuiz(){
+ if(route==='sprint'){sprint.syncPractice();return}
  if(route!=='quiz'||!session?.list.length)return;
  const {list,index,revealed,result,self}=session;
  state.practice={list:list.map(x=>x.id),index,revealed,result:result?state.attempts.indexOf(result):-1,self,hash:location.hash,filters:{...filters}};
@@ -126,10 +127,11 @@ function quizPage(){
  return head('专项训练',title,`题库共 ${BANK.length} 道练习，模考题单独保留。`,`<div class="row">${link('题源','sources','book-marked','ghost')}${route==='quiz'&&action?link('全部题目','quiz','list','ghost'):link('混合练习','quiz/mix','shuffle','primary')}</div>`)+
  (['','chapter','filter'].includes(action)?queryBar():'')+(!action?allQuestionLinks():'')+`<div id="workspaceQ">${list.length?practiceBody():blank('当前条件下没有题目','请改选章节、题型或难度。',btn('查看全部','unfilter','list'))}</div>`
 }
+const practiceDraft=()=>route==='sprint'?sprint.data().draft:state.draft;
 function practiceBody(){
- const {index,list,result,revealed,self}=session,q=currentQ(),a=result?.raw||state.draft[q.id]||{},history=state.attempts.filter(x=>x.id===q.id);
+ const {index,list,result,revealed,self}=session,q=currentQ(),a=result?.raw||practiceDraft()[q.id]||{},history=state.attempts.filter(x=>x.id===q.id);
  return `<div class="qgrid"><div class="panel qmain">
- <div class="row between wrap"><div class="row wrap">${qmeta(q)}</div><small>${q.id} · ${index+1} / ${list.length}</small></div>
+ <div class="row between wrap"><div class="row wrap">${qmeta(q)}</div>${route==='sprint'?'':`<small>${q.id} · ${index+1} / ${list.length}</small>`}</div>
  <div id="ansbox">${answerUI(q,a,false,!!result||self)}</div>
  ${qsource(q)}
  ${revealed?`<div class="hints">${q.hints.slice(0,revealed).map((h,i)=>'<b>提示 '+(i+1)+'</b>'+md(h)).join('')}</div>`:''}
@@ -138,8 +140,8 @@ function practiceBody(){
  <div class="row between wrap qactions">${result?btn('重新作答','retry','rotate-ccw'):self?btn('返回作答','retry','arrow-left'):revealed<q.hints.length?btn('提示 '+(revealed+1)+' / '+q.hints.length,'hint','lightbulb'):'<small>已展开全部提示</small>'}
  <div class="row wrap">${index>0&&!self?btn('上一题','switch:'+(index-1)):''}
  ${!result&&!self?btn(manual(q)?'查看答案并自评':'提交答案','submit','check','primary'):''}
- ${!self&&index+1<list.length?btn('下一题','switch:'+(index+1),'arrow-right',result?'primary':'ghost'):result?link('练习记录','history','history','primary'):''}</div></div>
- ${!result&&!self?link('回顾知识点',toSection(q.chapter,q.section||0),'book-open','plain'):''}
+ ${!self&&index+1<list.length?btn('下一题','switch:'+(index+1),'arrow-right',result?'primary':'ghost'):result&&route!=='sprint'?link('练习记录','history','history','primary'):''}</div></div>
+ ${route!=='sprint'&&!result&&!self?link('回顾知识点',toSection(q.chapter,q.section||0),'book-open','plain'):''}
  </div>
  <aside class="qside"><div class="panel"><h3>选题</h3><p class="muted">绿色为已掌握，橙色为待重练。</p>${numberGrid(list,index)}</div><div class="panel"><h3>本题记录</h3><p>已作答 ${history.length} 次${state.hints[q.id]?' · 用过提示':''}</p>${history.slice(-4).reverse().map(t=>`<small class="block">${when(t.time)}　${t.ok?'答对':'待巩固'}</small>`).join('')}${history.length?link('查看记录','history/'+q.id,'history','plain'):''}</div></aside></div>`
 }
@@ -159,15 +161,15 @@ function bindAnswers(q,isTest){
  const box=$('#ansbox');if(!box)return;
  box.oninput=()=>{const a=readAnswer(q);if(isTest){
  if(!state.live)return;if(Date.now()>=state.live.end){endExam(true);go('review/'+(state.exams.length-1));return}state.live.answers[q.id]=a;$('#gridLive').innerHTML=numberGrid(MOCK,state.live.pos,true)
- }else{state.draft[q.id]=a;saveQuiz();$$('.partmsg').forEach(el=>el.textContent='')}
+ }else{practiceDraft()[q.id]=a;saveQuiz();$$('.partmsg').forEach(el=>el.textContent='')}
  save()}
 }
 function redrawQ(up=false){
- saveQuiz();$('#workspaceQ').innerHTML=practiceBody();bindAnswers(currentQ(),false);icons();if(up)$('#workspaceQ').scrollIntoView({block:'start'})
+ saveQuiz();$('#workspaceQ').innerHTML=practiceBody();bindAnswers(currentQ(),false);if(route==='sprint')sprint.status();icons();if(up)$('#workspaceQ').scrollIntoView({block:'start'})
 }
 function record(q,raw,rub=[]){
  const g=grade(q,raw,rub);let result={...g,time:Date.now(),id:q.id,raw,rub,hint:session.revealed>0};session.result=result;session.self=false;
- state.attempts.push(result);delete state.draft[q.id];save();renderNav();redrawQ();$('.feedback').scrollIntoView({block:'nearest'})
+ state.attempts.push(result);delete practiceDraft()[q.id];save();renderNav();redrawQ();$('.feedback').scrollIntoView({block:'nearest'})
 }
 function historyPage(){
  const hist=state.attempts.filter(x=>!arg||arg===x.id).reverse();
@@ -238,10 +240,10 @@ function practiceAction(act,v,w,b){
  case 'hint':session.revealed++;state.hints[q.id]=true;save();redrawQ();$('.hints').scrollIntoView({block:'nearest'});break;
  case 'submit':{
  let a=readAnswer(q);if(!answered(q,a)){notice('还有未完成的作答。');break}
- if(manual(q)){state.draft[q.id]=a;session.self=true;save();redrawQ();$('.feedback').scrollIntoView({block:'start'})}
+ if(manual(q)){practiceDraft()[q.id]=a;session.self=true;save();redrawQ();$('.feedback').scrollIntoView({block:'start'})}
  else record(q,a);break}
- case 'score':record(q,state.draft[q.id],$$('[data-rub]').map(el=>+el.value));break;
- case 'retry':if(!session.self){delete state.draft[q.id];save()}Object.assign(session,{result:null,revealed:0,self:false});redrawQ(true);break;
+ case 'score':record(q,practiceDraft()[q.id],$$('[data-rub]').map(el=>+el.value));break;
+ case 'retry':if(!session.self){delete practiceDraft()[q.id];save()}Object.assign(session,{result:null,revealed:0,self:false});redrawQ(true);break;
  case 'part':{saveQuiz();
  const x=$('#p'+v).value,p=q.parts[+v],m=$('#msg'+v);
  if(!x.trim()){notice('请先填写这一步的结果。');break}
