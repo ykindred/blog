@@ -236,7 +236,7 @@ function practiceAction(act,v,w,b){
  if(e&&e.end<=Date.now()){endExam(true);go('review/'+(state.exams.length-1));return}
  switch(act){
  case 'unfilter':go('quiz');break;
- case 'switch':Object.assign(session,{index:+v,result:null,revealed:0,self:false});redrawQ(true);break;
+ case 'switch':if(route==='sprint'){sprint.changeQuestion(+v);break}Object.assign(session,{index:+v,result:null,revealed:0,self:false});redrawQ(true);break;
  case 'hint':session.revealed++;state.hints[q.id]=true;save();redrawQ();$('.hints').scrollIntoView({block:'nearest'});break;
  case 'submit':{
  let a=readAnswer(q);if(!answered(q,a)){notice('还有未完成的作答。');break}
