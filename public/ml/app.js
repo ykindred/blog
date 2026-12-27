@@ -157,14 +157,14 @@ function attachMeanExample(c){
  const detail=$('#sec'+j+' details.expand'),body=detail.querySelector('.prose');
  const example=document.createElement('figure');
  example.className='mean-example';
- example.innerHTML=`<figcaption>如果教练改为预测 3 题，两种误差之和各会怎样变化？</figcaption>
+ example.innerHTML=`<figcaption>三名学生在程序设计模拟赛中分别通过了 2、2、8 题。如果教练把三人的预测成绩都从 2 题改为 3 题，绝对误差之和与平方误差之和各会怎样变化？</figcaption>
  <div class="mean-controls">
  <label for="guess">预测 <output id="estimate" for="guess"></output> 题</label>
  <div>${[2,3,4,5].map(a=>`<button type="button" data-guess="${a}">${a} 题</button>`).join('')}</div></div>
  <input type="range" id="guess" min="0" max="10" step="0.1" value="2" aria-describedby="mean-guide">
  <div id="mean-guide"><span>0</span><span><i></i>实际题数　<b></b>预测题数</span><span>10</span></div>
- <div class="mean-rows" role="table" aria-label="三名队员的预测误差">
- <div role="row"><span role="columnheader">队员</span><span role="columnheader">实际与预测</span><span role="columnheader">绝对误差</span><span role="columnheader">误差平方</span></div>
+ <div class="mean-rows" role="table" aria-label="三名参赛学生的模拟赛成绩预测误差">
+ <div role="row"><span role="columnheader">参赛者</span><span role="columnheader">通过题数</span><span role="columnheader">绝对误差</span><span role="columnheader">误差平方</span></div>
  ${[2,2,8].map((y,i)=>`<div role="row" data-actual="${y}"><span role="rowheader">${'甲乙丙'[i]} · ${y} 题</span><span role="cell" class="dist" style="--actual:${y*10}%"><i></i></span><span role="cell"></span><span role="cell"></span></div>`).join('')}
  <div role="row" class="mean-total"><span role="rowheader">合计</span><span role="cell"></span><span id="abs-cost" role="cell"></span><span id="sq-cost" role="cell"></span></div></div>
  <div id="mean-result" aria-live="polite" aria-atomic="true"></div>`;
@@ -185,7 +185,7 @@ function attachMeanExample(c){
   }
   $('#abs-cost').textContent=abs/10;$('#sq-cost').textContent=sq/100;
   const diff=(v,u)=>v===0?'不变':(v>0?'增加 ':'减少 ')+Math.abs(v)/u;
-  $('#mean-result').textContent=a===20?'教练预测 2 题时，前两人的误差为零。全部损失都来自第三人。':
+  $('#mean-result').textContent=a===20?'教练预测每人通过 2 题时，甲和乙的预测完全正确。丙实际通过了 8 题，教练少估了 6 题。':
     `与预测 2 题时相比，绝对误差之和${diff(abs-60,10)}，平方误差之和${diff(sq-3600,100)}。`;
  }
  slider.oninput=update;
@@ -200,12 +200,12 @@ function attachBudgetExample(c){
  const box=document.createElement('figure');
  box.className='budget-example';
  const fields=[
-  ['days','训练天数有几种选择',1,10,10,'种'],
-  ['caps','每日上限有几种选择',1,10,10,'种'],
+  ['days','赛前统计天数有几种选择',1,10,10,'种'],
+  ['caps','每日计时上限有几种选择',1,10,10,'种'],
   ['folds','每组设置做几折验证',2,12,3,'折'],
   ['cost','模型每次训练耗时',1,10,2,'分钟']
  ];
- box.innerHTML=`<figcaption>如果教练改用五折验证，一小时还够比较 10 组设置吗？</figcaption>
+ box.innerHTML=`<figcaption>模型根据赛前练习时长预测学生的比赛成绩。教练要同时选择统计最近几天、每天最多计入几小时。若他改用五折交叉验证，一小时还够比较 10 种组合吗？</figcaption>
  <div class="budget-settings">${fields.map(([id,label,low,high,val])=>`<label><span>${label}<output id="out-${id}" for="tr-${id}"></output></span><input type="range" id="tr-${id}" min="${low}" max="${high}" step="1" value="${val}"></label>`).join('')}</div>
  <div class="row between wrap"><label class="refit"><input type="checkbox" id="tr-refit">教练还要在一小时内训练最终模型</label>
  <button type="button" id="tr-reset">恢复例题设置</button></div>
@@ -222,7 +222,7 @@ function attachBudgetExample(c){
   const reserve=extra?`最终训练需要 ${t} 分钟，所以教练还有 ${limit} 分钟比较方案。`:'教练可以把 60 分钟全部用于比较。';
   const finish=n>0?`电脑实际需要训练 ${n} × ${k}${extra?' + 1':''} = ${n*k+extra} 次，共用 ${time} 分钟。`:
    '时间连一组完整的交叉验证都不够，教练无法按这套计划选出最终模型。';
-  $('#budget-result').innerHTML=`<div>两项设置共有 ${a} × ${b} = <b id="tr-pairs">${m}</b> 种组合。每组需要训练 ${k} 次，耗时 ${k*t} 分钟。</div>
+  $('#budget-result').innerHTML=`<div>统计天数和每天的计时上限共有 ${a} × ${b} = <b id="tr-pairs">${m}</b> 种组合。每种组合需要训练模型 ${k} 次，耗时 ${k*t} 分钟。</div>
   <div>如果教练要比较全部组合${extra?'并训练最终模型':''}，电脑就要训练 ${m} × ${k}${extra?' + 1':''} = <b id="tr-full">${full}</b> 次，共需 <b id="tr-total">${full*t}</b> 分钟。</div>
   <div>${reserve}他最多能完成 <b id="tr-limit">${n}</b> 组验证。${finish}</div>`;
  }
