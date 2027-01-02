@@ -46,7 +46,7 @@ function progress(){
 }
 function home(){
  const d=data.day,first=nextLesson(),started=!!data.done.length||Object.keys(data.answers).length||data.recent>1
- const links=[['list','术语速查','dict'],['layers','源码动画与注释','code'],['file','考前速记','review'],['folder','资料索引','sources'],['cpu','交互图解','models']]
+ const links=[['list','术语速查','dict'],['layers','源码动画与注释','code'],['file','考前速记','review'],['folder','资料索引','sources'],['cpu','交互图解','models'],['search','字段源码','fields']]
  return `<section class="hero"><div class="heroart"><img src="desk.svg?v=82c831452503" alt="" width="510" height="282" fetchpriority="high"></div><div class="herotext"><div class="herokicker"><span class="utilchip">UNIX V6++</span>同济大学 <i></i> 2026 / 2027 学年</div>
  <h1>操作系统<span>期末复习</span></h1>
  <p>你每天学 6 课。每课有 3 道基础题和 5 道选做题。</p>

@@ -59,7 +59,7 @@ function searchList(query){
  const matched=vocab.filter(([k,t])=>normalized(k+t).includes(q))
  if(!q)return listItems(vocab)
  const results=lessons.filter(l=>normalized(l.title+l.sub+JSON.stringify(l.content)+Object.values(annotations).filter(x=>l.content.some(p=>p[1].includes('data-lab="'+Object.keys(annotations).find(k=>annotations[k]===x)+'"'))).flat(Infinity).join('')).includes(q))
- return listItems(matched)+matchingModels(q)+results.map(courseRow).join('')||`<div class="empty">词典里还没有这个词。你可以试试“时钟”“进程”或“inode”。</div>`
+ return v6Matches(query,5)+listItems(matched)+matchingModels(q)+results.map(courseRow).join('')||`<div class="empty">词典里还没有这个词。你可以试试“时钟”“进程”或“inode”。</div>`
 }
 function openDialog(title,html,large=false){
  popup.className=large?'large':''
@@ -69,9 +69,10 @@ function openDialog(title,html,large=false){
  popup.querySelector('.popbody').scrollTop=0
 }
 function showPop(what){
+ if(what==='fields')return v6Directory()
  if(what==='models')return openDialog('交互图解',modelDirectory())
  if(what==='dict'||what==='search'){
- openDialog('考点与术语速查',`<div class="searchline">${svg('search')}<input id="query" placeholder="输入中文、英文缩写或函数名" autocomplete="off" aria-label="检索术语与考点"></div><div id="hits">${searchList('')}</div>`)
+ openDialog('考点与术语速查',`<div class="searchline">${svg('search')}<input id="query" placeholder="输入中文、字段名或函数名" autocomplete="off" aria-label="检索术语与考点"></div><div id="hits">${searchList('')}</div>`)
  $('#query').focus();return
  }
  if(what==='saved')openDialog('我的收藏',lessons.filter(l=>fav(l.id)).map(courseRow).join('')||`<div class="empty">${svg('bookmark')}<h3>你还没有收藏课程</h3><p>你可以在每一课的标题上方收藏本课，稍后回到这里继续读。</p>${btn('learn/'+nextLesson(),'去读一课')}</div>`)
@@ -99,7 +100,9 @@ function tick(){
 setInterval(tick,500)
 function showTarget(){
  if(route!=='learn'||!extra){window.scrollTo(0,0);return}
- const dest=[...app.querySelectorAll('[data-lab],.chapter,#worksheet')].find(e=>e.id===extra||e.dataset.lab===extra)
+ const dest=[...app.querySelectorAll('[data-lab],.chapter,#worksheet,[data-v6-block]')].find(e=>e.id===extra||e.dataset.lab===extra||('src-'+e.dataset.v6Block===extra&&e.hasAttribute('data-v6-block')))
+ const fold=dest?.closest('.v6-fold')
+ if(fold)fold.open=true
  const group=dest?.querySelector('.linegroup')
  if(group)group.open=true
  if(dest)dest.scrollIntoView({block:'start'})
@@ -118,7 +121,7 @@ function render(){
  document.title=(route==='learn'?nameList[ident-1]:menu.find(v=>v[0]===route)[1])+' · 操作系统期末复习'
  app.className='page '+(route==='video'?'media':route)
  if(route==='home')app.innerHTML=home()
- if(route==='learn'){app.innerHTML=lessonView(lessons[ident-1]);mountLabs()}
+ if(route==='learn'){app.innerHTML=lessonView(lessons[ident-1]);mountV6Fields();mountLabs()}
  if(route==='quiz')app.innerHTML=quizView()
  if(route==='exam'){app.innerHTML=examView();tick()}
  if(route==='video')app.innerHTML=videosView()
@@ -156,6 +159,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  const t=b.dataset
  if('exit' in t)popup.close()
+ if('v6' in t)return v6Detail(t.v6)
  if('pop' in t)showPop(t.pop)
  if('day' in t){data.day=+t.day;save();$('.daybox').innerHTML=dayList(data.day);document.querySelectorAll('[data-day]').forEach(e=>e.setAttribute('aria-pressed',e===b?'true':'false'))}
  if('font' in t){data.font=Number(!data.font);save();setFont();say(data.font?'正文已放大':'正文已恢复默认字号')}
@@ -181,6 +185,7 @@ document.addEventListener('click',e=>{
  if(b.id==='top')scrollTo(0,0)
 })
 document.addEventListener('input',e=>{
+ if(e.target.id==='v6-lookup')$('#v6-hits').innerHTML=v6Matches(e.target.value)||'<p class="empty">没有找到这个名字。你可以试试 p_stat、进程状态或 Process.h。</p>'
  if(e.target.id==='query')$('#hits').innerHTML=searchList(e.target.value)
  if(e.target.dataset.note){data.notes[e.target.dataset.note]=e.target.value;save()}
 })

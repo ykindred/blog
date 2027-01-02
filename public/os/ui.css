@@ -1128,6 +1128,51 @@ header{background:#fff}
  .case-facts .mx-cell{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 10px;gap:12px}
  .case-facts .mx-cell b{font-size:14px;text-align:right}
 }
+/* Line numbers mirror the course source. Keep identifiers readable in prose. */
+.v6-term{vertical-align:baseline;color:#0c624b;font:inherit;line-height:inherit;text-align:inherit;overflow-wrap:anywhere;max-width:100%;text-decoration:underline dotted #549884;text-underline-offset:.22em;text-decoration-thickness:1.5px;cursor:pointer;border-radius:3px}
+.v6-term:hover,.v6-term:focus-visible{color:#094936;background:#dff3e9;text-decoration-style:solid}
+pre .v6-term{color:#b6efd0;text-decoration-color:#8cc2a9;white-space:inherit}
+pre .v6-term:is(:hover,:focus-visible){color:white;background:#26654f}
+.v6-hint,.v6-hint button,.v6-tools,.v6-tools button,.v6-result,.v6-path{display:flex;align-items:center;gap:7px}
+.v6-hint{margin:-3px 0 20px;gap:14px;color:var(--muted);line-height:1.6;font-size:13px;flex-wrap:wrap}
+.v6-hint button,.v6-tools button{font-size:14px;color:var(--green);font-weight:600;padding:5px 9px;border-radius:7px;background:var(--light)}
+.v6-hint .icon,.v6-tools .icon,.v6-result .icon{width:15px;height:15px;flex-shrink:0}
+.v6-fold{background:#f8fbf9;border:1px solid #dce9e0;margin:14px 0 20px;border-radius:11px;overflow:hidden}
+.v6-fold summary{padding:10px 14px;font-size:15px;font-weight:600;line-height:1.7;color:var(--green);cursor:pointer;list-style:revert}
+.v6-code{margin:14px 0 18px;border-radius:12px;color:#173e34;border:1px solid #d2e3da;overflow:hidden;background:#f7faf8}
+.v6-fold .v6-code{margin:0;border:0;border-radius:0;border-top:1px solid #dce9e0}
+.v6-path{justify-content:space-between;background:#ebf4ef;padding:9px 13px;color:#446559;font:500 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.v6-path small{font:500 12px/1.5 var(--font);flex-shrink:0}
+.v6-lines{padding:9px 0}
+.v6-row{display:grid;grid-template-columns:3.5em minmax(0,1fr);font:14px/1.72 var(--mono);padding-right:12px}
+.v6-no{display:block;color:#667d74;text-align:right;padding-right:1em;user-select:none;font-size:.9em;line-height:1.95}
+.v6-gap{display:block;width:3.5em;text-align:center;line-height:1;color:#749285;user-select:none}
+.v6-row code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:none;padding:0;min-width:0;color:inherit}
+.v6-chosen{border-left:3px solid #16805d;background:#dcf2e5;font-weight:650}
+.v6-chosen .v6-no{color:#18634a}
+.v6-code mark{background:#cdeedc;color:#064934;font-weight:700;padding:1px 0}
+.v6-tools{justify-content:space-between;color:var(--muted);font-size:13px}
+.v6-detail{overflow-wrap:anywhere}
+.v6-detail h3{font:700 20px/1.55 var(--mono);margin:20px 0 3px;color:var(--ink)}
+.v6-detail h3 span{font:600 17px/1.6 var(--font);color:var(--green)}
+.v6-detail h4{font-size:16px;border-top:1px solid var(--line);padding-top:19px;margin:20px 0 12px}
+.v6-detail p{font-size:15.5px;line-height:1.86;margin:0 0 18px}
+.v6-detail .v6-owner,.v6-detail>small{display:block;line-height:1.7;color:var(--muted);font-size:13px;margin:0 0 8px}
+.v6-detail .v6-code{margin:10px 0}
+.v6-detail .v6-fold .v6-code{margin:0}
+.v6-result{justify-content:space-between;width:100%;border-bottom:1px solid var(--line);text-align:left;padding:12px 7px;border-radius:5px;color:var(--ink);overflow-wrap:anywhere}
+.v6-result:hover,.v6-result:focus-visible{background:#f2f9f4}
+.v6-result b{font:650 16px/1.65 var(--mono);color:var(--green);margin-right:10px}
+.v6-result span span{font-size:14px}
+.v6-result small{display:block;color:var(--muted);font-size:13px;line-height:1.65}
+@media(max-width:600px){
+ .v6-path{font-size:12px;padding:8px 10px}
+ .v6-hint{gap:5px 10px}
+ .v6-row{font-size:13px;grid-template-columns:2.9em minmax(0,1fr);padding-right:8px}
+ .v6-no{padding-right:.7em}
+ .v6-code .v6-term{white-space:normal}
+}
+[data-v6-block]{scroll-margin-top:calc(var(--bar) + 20px)}
 .backblog{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted);font-size:14px;min-height:35px}
 .backblog .icon{width:16px;height:16px}
 .backblog:hover{color:var(--green)}
