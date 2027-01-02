@@ -46,17 +46,17 @@ function progress(){
 }
 function home(){
  const d=data.day,first=nextLesson(),started=!!data.done.length||Object.keys(data.answers).length||data.recent>1
- const links=[['list','术语速查','dict'],['layers','源码动画与注释','code'],['file','考前速记','review'],['folder','资料索引','sources']]
+ const links=[['list','术语速查','dict'],['layers','源码动画与注释','code'],['file','考前速记','review'],['folder','资料索引','sources'],['cpu','交互图解','models']]
  return `<section class="hero"><div class="heroart"><img src="desk.svg?v=82c831452503" alt="" width="510" height="282" fetchpriority="high"></div><div class="herotext"><div class="herokicker"><span class="utilchip">UNIX V6++</span>同济大学 <i></i> 2026 / 2027 学年</div>
  <h1>操作系统<span>期末复习</span></h1>
  <p>你每天学 6 课。每课有 3 道基础题和 5 道选做题。</p>
  <div class="actions">${btn('learn/'+first,started?(data.done.length===12?'回顾第 1 课':'继续第 '+first+' 课'):'开始第 1 课')}<button class="btn outline" data-pop="outline">${svg('list')}查看考纲</button></div></div></section>
  <div class="dashboard"><section class="plan"><div class="planhead"><h2>两日复习计划</h2><div class="days">${[1,2].map(n=>`<button data-day="${n}" aria-pressed="${d===n}">${dayLabel(n)}</button>`).join('')}</div></div><div class="box daybox">${dayList(d)}</div></section>
- <aside class="homeaside">${progress()}<section class="box shortcuts"><h3>复习工具</h3>${links.map(([i,l,act],j)=>`<button data-pop="${act}"><span class="c${j+1}">${svg(i)}</span>${l}${svg('right')}</button>`).join('')}</section><section class="advice">${svg('bulb')}<div><strong>时间怎么安排？</strong><p>每天的复习计划约需 5 小时 20 分钟。你可以先读每课的讲解，做完这课的 3 道基础题，再根据错题选做加练题。你需要为休息、加练和视频另留时间。</p></div></section></aside></div>`
+ <aside class="homeaside">${progress()}<section class="box shortcuts"><h3>复习工具</h3>${links.map(([i,l,act],j)=>`<button data-pop="${act}"><span class="c${j+1}">${svg(i)}</span>${l}${svg('right')}</button>`).join('')}</section><section class="advice">${svg('bulb')}<div><strong>时间怎么安排？</strong><p>每天的主线约需 5 小时 20 分钟。你可以每课先读例题、做 3 道基础题。遇到说不清的步骤，你再用交互图解改一次数据，看看哪一项跟着变。你还需要给加练、视频和休息留出时间。</p></div></section></aside></div>`
 }
 const nameList=['程序与进程','调度计算','两种模式与中断','进程切换源码','时钟与定时器','中断嵌套','父子进程','盘交换区','磁头寻道','磁盘缓存','文件与索引','打开与读写']
 function sidebar(id){
- return `<aside class="side box"><a href="#home" class="sideback">${svg('left')}复习计划</a><div class="sidelist">${lessons.map(l=>`${l.id===1||l.id===7?`<small>${dayLabel(l.day)}</small>`:''}<a class="${id===l.id?'active':''}" href="#learn/${l.id}"><i>${done(l.id)?svg('check'):pad(l.id)}</i>${nameList[l.id-1]}${fav(l.id)?svg('bookmark'):''}</a>`).join('')}</div><button data-pop="dict">${svg('book')}术语速查</button></aside>`
+ return `<aside class="side box"><a href="#home" class="sideback">${svg('left')}复习计划</a><div class="sidelist">${lessons.map(l=>`${l.id===1||l.id===7?`<small>${dayLabel(l.day)}</small>`:''}<a class="${id===l.id?'active':''}" href="#learn/${l.id}"><i>${done(l.id)?svg('check'):pad(l.id)}</i>${nameList[l.id-1]}${fav(l.id)?svg('bookmark'):''}</a>`).join('')}</div><button data-pop="dict">${svg('book')}术语速查</button><button data-pop="models">${svg('cpu')}交互图解</button></aside>`
 }
 function retain(id,opts=''){
  const q=questions[id-1],chosen=answer(q),answered=chosen!==undefined,ok=isRight(q)

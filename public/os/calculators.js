@@ -116,6 +116,7 @@ function mountLabs(){
  if(worksheet)mountWorksheet(worksheet)
  document.querySelectorAll('[data-lab]').forEach(el=>{
  const name=el.dataset.lab,s={i:0,m:0,k:name==='jobs'?1:0}
+ if(modelList[name]){mountModel(el,name);return}
  if(traceRuns[name]){el.innerHTML=panel(name,s);attachTrace(el,name);return}
  function rerender(keep){
  const t=el.getBoundingClientRect().top

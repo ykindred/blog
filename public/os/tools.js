@@ -2,7 +2,11 @@
 const vocab=[
 ['处理器 · CPU','电脑中执行指令的部件。题目只给一个核心时，同一时刻只有一个进程能用它运行。',1],
 ['内存与硬盘','内存临时存放处理器正在使用的内容。硬盘能在断电后保留已经写进去的数据。',1],
-['进程 · PID · PCB','程序的一次运行叫进程。PID 是它的编号，PCB 是系统保存的管理记录。',1],
+['进程 · PID · PCB','系统用整数 PID 标识一个进程。PCB 是系统为它维护的管理记录。比如 process[3].p_pid 等于 27 时，3 是下标，27 是进程编号。',1],
+['Process · process[i] · NPROC','Process 是一行记录的类型。进程管理器的数组 process 有 NPROC 个位置。process[i] 表示下标 i 的那行，空行的状态为 SNULL。',1],
+['p_pid · p_ppid · p_uid','p_pid 是进程自己的编号，p_ppid 是父进程的编号。p_uid 标识运行程序的用户。同一个用户可以同时拥有多个进程。',1],
+['User · u_procp · getpid','每个进程有自己的 User 记录。它的 u_procp 指向自己的进程表项。内核顺着 u.u_procp 读 p_pid，就能回答应用的 getpid 请求。',3],
+['p_stat · p_flag · SLOAD','p_stat 一次只取一个调度状态。p_flag 可以同时记录多个标志。内核用按位与检查其中的 SLOAD 位，判断进程图像是否已在内存。',1],
 ['就绪 · SRUN · SLOAD','就绪进程只缺处理器。SRUN 同时表示就绪或运行，SLOAD 表示进程所需内容在内存。',1],
 ['I/O · 输入输出','电脑和外设互相传递数据的过程叫输入输出。读盘是输入，写盘是输出。',1],
 ['FIFS · FCFS · SJF · RR','系统可以先服务先来者、挑已到达的短任务，或给队伍中的每个人轮流分一小段时间。',2],
@@ -35,6 +39,7 @@ const vocab=[
 ['open · read · write · lseek · close','应用依次可以请求打开、读取、写入、移动读写位置、关闭。单独移动位置不会增加文件长度。',12]
 ]
 const sheets=[
+['进程表','进程表的下标告诉你去哪里读。p_pid 告诉你这一行是谁。p_ppid 告诉你父进程是谁。你可以按 p_ppid 找孩子，再按 p_stat 判断孩子是否已经终止。',1],
 ['状态转换','进程等事件会阻塞，事件满足后它先就绪。系统选中它以后，它才运行。Select 只选在内存里的 SRUN。',1],
 ['调度表','你只能在已经到达的作业中选择。完成时刻减到达时刻就是周转时间。你把每个作业的周转时间除以自己的运行时长，再求平均，就能得到平均带权周转时间。',2],
 ['两份现场','硬件和中断入口把应用现场留在核心栈。SaveU 把核心 ESP、EBP 留在 u_rsav，RetU 恢复它们。',4],
@@ -54,7 +59,7 @@ function searchList(query){
  const matched=vocab.filter(([k,t])=>normalized(k+t).includes(q))
  if(!q)return listItems(vocab)
  const results=lessons.filter(l=>normalized(l.title+l.sub+JSON.stringify(l.content)+Object.values(annotations).filter(x=>l.content.some(p=>p[1].includes('data-lab="'+Object.keys(annotations).find(k=>annotations[k]===x)+'"'))).flat(Infinity).join('')).includes(q))
- return listItems(matched)+results.map(courseRow).join('')||`<div class="empty">词典里还没有这个词。你可以试试“时钟”“进程”或“inode”。</div>`
+ return listItems(matched)+matchingModels(q)+results.map(courseRow).join('')||`<div class="empty">词典里还没有这个词。你可以试试“时钟”“进程”或“inode”。</div>`
 }
 function openDialog(title,html,large=false){
  popup.className=large?'large':''
@@ -64,6 +69,7 @@ function openDialog(title,html,large=false){
  popup.querySelector('.popbody').scrollTop=0
 }
 function showPop(what){
+ if(what==='models')return openDialog('交互图解',modelDirectory())
  if(what==='dict'||what==='search'){
  openDialog('考点与术语速查',`<div class="searchline">${svg('search')}<input id="query" placeholder="输入中文、英文缩写或函数名" autocomplete="off" aria-label="检索术语与考点"></div><div id="hits">${searchList('')}</div>`)
  $('#query').focus();return

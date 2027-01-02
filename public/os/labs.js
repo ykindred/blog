@@ -92,6 +92,7 @@ const swapClockCases=[
  ]
 ]
 function panel(name,s){
+ if(modelList[name])return modelPanel(name)
  const i=s.i, m=s.m
  if(name==='service')return serviceTime(s)
  if(traceRuns[name]){
