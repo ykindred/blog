@@ -65,7 +65,7 @@ const labdata={
  [512,750,12,'系统读入物理块 123 的最后 12 字节，位置刚好来到编号为 1 的逻辑块开头。逻辑块从 0 编号。'],
  [750,750,250,'系统从命中的 124 取出剩下的 238 字节，到达文件末尾。read 一共返回 250。'],
  [1024,1024,274,'一次新的 write 请求写 300 字节。系统先写完 124 的后 274 字节，碰到块尾，安排异步写。'],
- [1050,1050,300,'系统给逻辑块 2 分配位置，再写余下的 26 字节。这次只改了开头，系统延迟写回。']
+ [1050,1050,300,'系统给逻辑块 2 分配一个新盘块。按题目给出的流程，系统先从硬盘读入这一块，再改前 26 字节。系统把改动留在缓存里，稍后才写回硬盘。']
  ]]
 }
 const nestData=[
@@ -73,7 +73,7 @@ const nestData=[
  ['PX · 应用','没有',0,'PX 在用户态运行。PA 的定时器将到期，PB 还在等磁盘。'],
  ['PX · 时钟','没有',0,'时钟先到。PX 把整秒时间推进到 900，随后执行 STI 并发送 EOI。'],
  ['PX · 时钟 / 磁盘','PB',1,'控制器已经收到 EOI。磁盘请求进入，PX 唤醒 PB。内层原先是核心态，PX 要先回到时钟处理程序。'],
- ['PX · 时钟','PB、PA',2,'PX 接着检查闹钟，唤醒 PA。外层原先是用户态，RunRun 为 2，PX 在返回前交出处理器。'],
+ ['PX · 时钟','PB、PA',2,'PX 接着检查闹钟，唤醒 PA。PB 和 PA 各带来一次重选请求，计数是 1 + 1 = 2。外层中断打断了用户态程序，所以 PX 现在交出处理器。'],
  ['PB · 读盘下半段','PA',0,'Select 清除本轮请求。PB 的 −50 小于 PA 的 90，PB 先完成 read，恢复用户级优先数并请求重选。'],
  ['PA · 定时下半段','没有',0,'下一轮选择让 PA 检查到期时刻并结束等待。随后三个应用都能参与调度。']
  ],[
@@ -94,7 +94,7 @@ function panel(name,s){
  if(name==='service')return serviceTime(s)
  if(annotations[name]){
  const [title,link,lines]=annotations[name]
- return `<div class="labtop"><strong>${title}</strong>${fileLink(link)}</div><p class="codelead">${esc(codeLead[name])}</p><div class="codesub">这份练习节选了课件中的代码，并合并了部分语句。你可以先口述注释，再点开每行核对。</div><div class="codebar"><button data-open="1">展开全部注释</button><button data-open="0">遮住全部注释</button></div><div class="codeview">${lines.map(([x,y],k)=>`<details><summary><small>${String(k+1).padStart(2,'0')}</small><code>${esc(x)}</code>${svg('down')}</summary><p>${y}</p></details>`).join('')}</div>`
+ return `<div class="labtop"><strong>${title}</strong>${fileLink(link)}</div><p class="codelead">${esc(codeLead[name])}</p><div class="codesub">这份练习节选了课件中的代码，并合并了部分语句。你可以先口述注释，再点开每行核对。</div>${explainCode(name)}<div class="codebar"><button data-open="1">展开全部注释</button><button data-open="0">遮住全部注释</button></div><div class="codeview">${lines.map(([x,y],k)=>`<details><summary><small>${String(k+1).padStart(2,'0')}</small><code>${esc(x)}</code>${svg('down')}</summary><p>${y}</p></details>`).join('')}</div>`
  }
  if(name==='nest'){
  const r=nestData[m][i]

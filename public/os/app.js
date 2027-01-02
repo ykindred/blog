@@ -37,11 +37,11 @@ function courseRow(l){
 }
 function dayList(d){
  const ls=lessons.filter(l=>l.day===d)
- return `<div class="dayhead"><div><span class="eyebrow">DAY 0${d}</span><h3>${d===1?'进程与调度':'进程控制、磁盘与文件'}</h3></div><span class="minutes">${svg('clock')} 5 小时 20 分</span></div><div class="lessons">${ls.map(courseRow).join('')}</div><a class="endday" href="${d===1?'#quiz/day1':'#exam/6'}">${svg('target')}<div><strong>${d===1?'当天回顾 · 18 道自测':'综合练习 · 上届试卷'}</strong><p>${d===1?'你可以重做今天的错题，再对照课件口述第 3 至 5 课的代码。':'你可以依次做第六题、第二题、第五题和第七题，再复盘错题。'}</p></div><span class="minutes">${reviewTime(d)} 分钟</span>${svg('right')}</a>`
+ return `<div class="dayhead"><div><span class="eyebrow">DAY 0${d}</span><h3>${d===1?'进程与调度':'进程控制、磁盘与文件'}</h3></div><span class="minutes">${svg('clock')} 5 小时 20 分</span></div><div class="lessons">${ls.map(courseRow).join('')}</div><a class="endday" href="${d===1?'#quiz/review1':'#exam/6'}">${svg('target')}<div><strong>${d===1?'当天回顾 · 18 道自测':'综合练习 · 上届试卷'}</strong><p>${d===1?'你可以重做今天的错题，再对照课件口述第 3 至 5 课的代码。':'你可以依次做第六题、第二题、第五题和第七题，再复盘错题。'}</p></div><span class="minutes">${reviewTime(d)} 分钟</span>${svg('right')}</a>`
 }
 function progress(){
  return `<section class="box progressbox"><div class="boxtitle"><h3>我的进度</h3><small>${data.done.length===12?'已完成':'本机保存'}</small></div>
- <div class="progressbody"><div class="donut" style="--p:${pct()}%"><b>${pct()}<small>%</small></b></div><div class="numbers"><div>已学课程<strong>${data.done.length}<small> / 12</small></strong></div><div>答对题目<strong>${questions.filter(isRight).length}<small> / 36</small></strong></div></div></div>
+ <div class="progressbody"><div class="donut" style="--p:${pct()}%"><b>${pct()}<small>%</small></b></div><div class="numbers"><div>已学课程<strong>${data.done.length}<small> / 12</small></strong></div><div>答对题目<strong>${questions.filter(isRight).length}<small> / ${questions.length}</small></strong></div></div></div>
  <a href="#quiz/wrong" class="wronglink">${svg('pen')}我的错题<span>${wrong().length}</span>${svg('right')}</a></section>`
 }
 function home(){
@@ -49,20 +49,61 @@ function home(){
  const links=[['list','术语速查','dict'],['layers','源码注释练习','code'],['file','考前速记','review'],['folder','资料索引','sources']]
  return `<section class="hero"><div class="heroart"><img src="desk.svg?v=82c831452503" alt="" width="510" height="282" fetchpriority="high"></div><div class="herotext"><div class="herokicker"><span class="utilchip">UNIX V6++</span>同济大学 <i></i> 2026 / 2027 学年</div>
  <h1>操作系统<span>期末复习</span></h1>
- <p>你每天学 6 课，跟着例题一步步推演，再用随堂题检验自己。</p>
+ <p>你每天学 6 课。每课有 3 道基础题和 5 道选做题。</p>
  <div class="actions">${btn('learn/'+first,started?(data.done.length===12?'回顾第 1 课':'继续第 '+first+' 课'):'开始第 1 课')}<button class="btn outline" data-pop="outline">${svg('list')}查看考纲</button></div></div></section>
  <div class="dashboard"><section class="plan"><div class="planhead"><h2>两日复习计划</h2><div class="days">${[1,2].map(n=>`<button data-day="${n}" aria-pressed="${d===n}">${dayLabel(n)}</button>`).join('')}</div></div><div class="box daybox">${dayList(d)}</div></section>
- <aside class="homeaside">${progress()}<section class="box shortcuts"><h3>复习工具</h3>${links.map(([i,l,act],j)=>`<button data-pop="${act}"><span class="c${j+1}">${svg(i)}</span>${l}${svg('right')}</button>`).join('')}</section><section class="advice">${svg('bulb')}<div><strong>时间怎么安排？</strong><p>两天各需约 5 小时 20 分钟，休息和选看视频另计。你每学完一课，可以离开屏幕休息 10 分钟。</p></div></section></aside></div>`
+ <aside class="homeaside">${progress()}<section class="box shortcuts"><h3>复习工具</h3>${links.map(([i,l,act],j)=>`<button data-pop="${act}"><span class="c${j+1}">${svg(i)}</span>${l}${svg('right')}</button>`).join('')}</section><section class="advice">${svg('bulb')}<div><strong>时间怎么安排？</strong><p>每天的复习计划约需 5 小时 20 分钟。你可以先读每课的讲解，做完这课的 3 道基础题，再根据错题选做加练题。你需要为休息、加练和视频另留时间。</p></div></section></aside></div>`
 }
 const nameList=['程序与进程','调度计算','两种模式与中断','进程切换源码','时钟与定时器','中断嵌套','父子进程','盘交换区','磁头寻道','磁盘缓存','文件与索引','打开与读写']
 function sidebar(id){
  return `<aside class="side box"><a href="#home" class="sideback">${svg('left')}复习计划</a><div class="sidelist">${lessons.map(l=>`${l.id===1||l.id===7?`<small>${dayLabel(l.day)}</small>`:''}<a class="${id===l.id?'active':''}" href="#learn/${l.id}"><i>${done(l.id)?svg('check'):pad(l.id)}</i>${nameList[l.id-1]}${fav(l.id)?svg('bookmark'):''}</a>`).join('')}</div><button data-pop="dict">${svg('book')}术语速查</button></aside>`
 }
 function retain(id,opts=''){
- const q=questions.find(x=>x.n===id)
- const chosen=answer(q),ok=chosen!==undefined&&isRight(q)
- return `<div data-question="${q.n}" class="quizunit"><span class="eyebrow">第 ${pad(q.n)} 题　·　第 ${q.id} 课</span><h3>${q.prompt}</h3><div class="options">${q.opts.map((o,j)=>`<button data-answer="${q.n}-${j}" ${chosen!==undefined?'disabled':''} class="${chosen===undefined?'':j===q.right?'good':chosen===j?'bad':''}"><i>${'ABC'[j]}</i><span>${o}</span>${chosen!==undefined&&j===q.right?svg('check'):chosen===j?svg('close'):''}</button>`).join('')}</div>${chosen===undefined?'':`<div class="feedback ${ok?'':'bad'}" aria-live="polite"><b>${ok?'你答对了。':'正确答案是 '+('ABC'[q.right])+'。'}</b>${q.explain}</div><div class="qbottom"><button data-retry="${q.n}">${svg('reset')}重做本题</button>${opts==='page'?`<a href="#learn/${q.id}">回看本课 ${svg('right')}</a>`:''}</div>`}</div>`
+ const q=questions[id-1],chosen=answer(q),answered=chosen!==undefined,ok=isRight(q)
+ const kind=!q.extra?'基础单选':q.opts?'加练单选':'数字填空'
+ const hint=answered||!q.hint?'':`<details class="qhint"><summary>${svg('bulb')}给我一点提示</summary><p>${q.hint}</p></details>`
+ let field
+ if(q.opts){
+  field=`<div class="options">${q.opts.map((o,j)=>`<button data-answer="${q.n}-${j}" ${answered?'disabled':''} class="${!answered?'':j===q.right?'good':chosen===j?'bad':''}"><i>${'ABC'[j]}</i><span>${o}</span>${answered&&j===q.right?svg('check'):answered&&chosen===j?svg('close'):''}</button>`).join('')}</div>`
+ }else{
+  field=answered?`<p class="entered">你填了 <b>${esc(chosen)}</b> ${q.unit}</p>`:
+  `<form class="fill" data-fill="${q.n}"><label><input type="text" name="value" inputmode="decimal" maxlength="22" placeholder="填写数字" aria-label="第 ${q.n} 题答案，${q.unit?'单位是'+q.unit:'只填数字'}" autocomplete="off" required>${q.unit}</label><button class="btn primary" type="submit">核对答案</button><small hidden role="alert">你只需填写一个数字，可以带小数点。单位已经写在输入框旁。</small></form>`
+ }
+ const correct=q.opts?'ABC'[q.right]:q.right+(q.unit?' '+q.unit:'')
+ const path=`#learn/${q.id}/s${q.part??0}`
+ const solution=q.steps?`<ol>${q.steps.map(p=>`<li>${p}</li>`).join('')}</ol>`:`<p>${q.explain}</p>`
+ const feedback=!answered?'':`<div class="feedback ${ok?'':'bad'}" aria-live="polite"><b>${ok?'你答对了。':'正确答案是 '+correct+'。'}</b>${solution}</div><div class="qbottom"><button data-retry="${q.n}">${svg('reset')}重做本题</button><a href="${path}">回看这一步 ${svg('right')}</a></div>`
+ return `<div data-question="${q.n}" class="quizunit"><span class="eyebrow">第 ${pad(q.n)} 题　·　第 ${q.id} 课　·　${kind}</span><h3>${q.prompt}</h3>${hint}${field}${feedback}</div>`
 }
+function lessonPractice(id){
+ const list=questions.filter(q=>q.id===id)
+ const items=extra=>list.filter(q=>!!q.extra===extra).map(q=>retain(q.n)).join('')
+ return `<p class="muted">你可以先做 3 道基础题。哪一步还不确定，你就点开那道题的提示。下方还有 5 道选做题。</p>${items(false)}<details class="morepractice"><summary>本课加练<span>3 道单选 · 2 道填空</span></summary>${items(true)}</details>`
+}
+function saveResponse(n,value){
+ const q=questions[n-1]
+ if(!q||answer(q)!==undefined)return
+ data.answers[n]=value
+ data.missed=data.missed.filter(x=>x!==n)
+ if(!isRight(q))data.missed.push(n)
+ save()
+ updateQuestion(n)
+}
+document.addEventListener('submit',e=>{
+ const form=e.target.closest('form[data-fill]')
+ if(!form)return
+ e.preventDefault()
+ const input=form.elements.namedItem('value')
+ const num=input.value.normalize('NFKC').trim().replace(/^[−–]/,'-')
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(num)||!Number.isFinite(+num)){
+  form.querySelector('small').hidden=false
+  input.setAttribute('aria-invalid','true')
+  input.focus()
+  return
+ }
+ saveResponse(+form.dataset.fill,+num)
+})
+
 const lessonNav=(id,t='课程目录')=>`<button class="btn quiet mobileonly" data-pop="toc">${svg('list')}${t}</button>`
 const markButton=id=>`<button class="btn ${done(id)?'outline':'primary'}" data-done="${id}">${svg('check')}${done(id)?'已学完 · 撤销':'标记本课完成'}</button>`
 function lessonView(l){
@@ -72,7 +113,7 @@ function lessonView(l){
  return `<div class="reading">${sidebar(id)}<article class="article"><div class="articlebar">${lessonNav(id)}<a class="crumb" href="#home">${dayLabel(l.day)} ${svg('right')} 第 ${pad(id)} 课</a><div class="flexend"><button type="button" class="btn quiet" data-font aria-label="切换字号">Aa</button>${bookmarkBtn(id)}</div></div>
  <h1>${l.title}</h1><div class="lead">${l.sub} <i></i> ${svg('clock')} ${l.min} 分钟</div><nav class="miniindex">${sectionNames.map((t,n)=>`<a href="#learn/${id}/s${n}">${t}</a>`).join('')}</nav>
  ${l.content.map(([h,b],n)=>`<section id="s${n}" class="chapter"><h2><i>${pad(n+1)}</i>${h}</h2>${b.split('¶').map(s=>s.trim()?s.startsWith('<')?s:`<p>${s}</p>`:'').join('')}</section>`).join('')}
- <section id="s${l.content.length}" class="chapter"><h2>随堂自测</h2>${questions.filter(q=>q.id===id).map(q=>retain(q.n)).join('')}</section>
+ <section id="s${l.content.length}" class="chapter"><h2>随堂自测</h2>${lessonPractice(id)}</section>
  <section class="chapter" id="s${l.content.length+1}"><h2>配套视频与出处</h2><p class="muted">视频讲通用原理。本课的数字、代码和特殊规则以老师的课件为准。</p>${l.vids.map(videoCard).join('')}<div class="sources">${l.links.map(v=>fileLink(v)).join('')}</div></section>
  <footer class="finish">${id>1?btn('learn/'+(id-1),'上一课','left','quiet'):''}${markButton(id)}${id<12?btn('learn/'+(id+1),'下一课','right','soft'):btn('exam/6','综合练习','right','soft')}</footer></article>
  <aside class="rail"><div><h4>本课目录</h4>${sectionNames.map((t,n)=>`<a href="#learn/${id}/s${n}">${t}</a>`).join('')}</div><div><h4>课件与习题</h4>${l.links.map(v=>fileLink(v)).join('')}</div></aside></div>`
@@ -82,11 +123,11 @@ function quizView(){
  let type=(location.hash.split('/')[1]||'all')
  if(type!=='wrong')retrySet=[]
  if(type==='wrong'&&!retrySet.length)retrySet=wrong().map(q=>q.n)
- let list=questions.filter(q=>type==='all'||type==='wrong'&&retrySet.includes(q.n)||type==='day1'&&q.id<=6||type==='day2'&&q.id>6||String(q.id)===type)
+ let list=questions.filter(q=>type==='all'||type==='wrong'&&retrySet.includes(q.n)||type==='day1'&&q.id<=6||type==='day2'&&q.id>6||type==='review1'&&q.id<=6&&!q.extra||type==='basic'&&!q.extra||type==='extra'&&q.extra||type==='fill'&&!q.opts||String(q.id)===type)
  const answered=list.filter(x=>answer(x)!==undefined)
  const missing=list.find(x=>answer(x)===undefined)
- return `${title('题库练习','你每答完一题，就能看到理由。答错的题会进入错题本，重做答对后会自动移出。','36 道单选题')}<div class="quizlayout"><aside class="box quizside">
- <h3>练习范围</h3><div class="filter">${[['all','全部题目'],['day1','第一天'],['day2','第二天'],['wrong','我的错题']].map(([v,t])=>`<a href="#quiz/${v}" class="${type===v?'active':''}">${t}</a>`).join('')}</div><select id="quizFilter" aria-label="选择某一课"><option value="all">按课程筛选</option>${lessons.map(l=>`<option value="${l.id}" ${+type===l.id?'selected':''}>${pad(l.id)} ${nameList[l.id-1]}</option>`).join('')}</select>
+ return `${title('题库练习','你可以先做每课的 3 道基础题，再用加练题检查薄弱环节。每题都有提示和解析。网页会把答错的题记进错题本。',questions.length+' 道练习　·　'+questions.filter(q=>q.opts).length+' 道单选　·　'+questions.filter(q=>!q.opts).length+' 道填空')}<div class="quizlayout"><aside class="box quizside">
+ <h3>练习范围</h3><div class="filter">${[['all','全部题目'],['day1','第一天'],['day2','第二天'],['wrong','我的错题'],['basic','基础题'],['extra','全部加练'],['fill','数字填空'],['review1','首日回顾']].map(([v,t])=>`<a href="#quiz/${v}" class="${type===v?'active':''}">${t}</a>`).join('')}</div><select id="quizFilter" aria-label="选择某一课"><option value="all">按课程筛选</option>${lessons.map(l=>`<option value="${l.id}" ${+type===l.id?'selected':''}>${pad(l.id)} ${nameList[l.id-1]}</option>`).join('')}</select>
  <div id="quizStats">已答 ${answered.length} / ${list.length}　·　答对 ${answered.filter(isRight).length} 题</div><div class="qnav">${list.map(q=>`<button data-jump="${q.n}" class="${isRight(q)?'good':isWrong(q)?'bad':''}">${q.n}</button>`).join('')}</div>
  ${missing?`<button class="btn soft" data-jump="${missing.n}">下一道未答题 ${svg('arrow')}</button>`:''}${list.length?`<button class="btn quiet" data-redo="${list.map(q=>q.n).join(',')}">${svg('reset')}重练本组</button>`:''}</aside><div class="questionlist">${list.map(q=>retain(q.n,'page')).join('')||`<div class="empty box">${svg('check')}<h3>目前没有错题</h3><p>你可以先做一组随堂练习。</p>${btn('quiz/all','开始练习')}</div>`}</div></div>`
 }

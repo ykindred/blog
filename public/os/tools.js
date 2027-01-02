@@ -70,7 +70,7 @@ function showPop(what){
  if(what==='saved')openDialog('我的收藏',lessons.filter(l=>fav(l.id)).map(courseRow).join('')||`<div class="empty">${svg('bookmark')}<h3>你还没有收藏课程</h3><p>你可以在每一课的标题上方收藏本课，稍后回到这里继续读。</p>${btn('learn/'+nextLesson(),'去读一课')}</div>`)
  if(what==='toc')openDialog('课程目录',lessons.map(courseRow).join(''))
  if(what==='review')openDialog('考前速记',listItems(sheets))
- if(what==='code')openDialog('源码注释练习',`<p>你可以先遮住注释，试着回答每行改了什么、为什么改，再逐行核对。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
+ if(what==='code')openDialog('源码注释练习',`<p>每组开头都有“我来写注释”。你可以先解释其中 3 行代码，再展开参考解释。下方的代码表还提供了逐行注释。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
  const lesson=lessons.find(l=>l.content.some(x=>x[1].includes(`data-lab="${nm}"`)))
  return `<a class="entry" href="#learn/${lesson.id}/${nm}"><b>${t}</b><small>${v.length} 组语句 ${svg('right')}</small><p>课件 ${ln.replace(':',' · 第 ')} 页</p></a>`
  }).join(''))
@@ -91,7 +91,7 @@ function tick(){
 setInterval(tick,500)
 function showTarget(){
  if(route!=='learn'||!extra){window.scrollTo(0,0);return}
- const dest=[...app.querySelectorAll('[data-lab],.chapter')].find(e=>e.id===extra||e.dataset.lab===extra)
+ const dest=[...app.querySelectorAll('[data-lab],.chapter,#worksheet')].find(e=>e.id===extra||e.dataset.lab===extra)
  if(dest)dest.scrollIntoView({block:'start'})
 }
 function render(){
@@ -131,7 +131,7 @@ function updateQuestion(n){
  if(route==='quiz'){
  const div=document.createElement('div')
  div.innerHTML=quizView()
- $('.quizside').replaceWith(div.querySelector('.quizside'))
+ const nav=$('.qnav'),y=nav.scrollTop;$('.quizside').replaceWith(div.querySelector('.quizside'));$('.qnav').scrollTop=y
  }
 }
 document.addEventListener('click',e=>{
@@ -157,7 +157,7 @@ document.addEventListener('click',e=>{
  say(done(id)?`你已完成 ${data.done.length} / 12 课`:'本课已恢复为未完成')
  }
  if('answer' in t){
- const [n,v]=t.answer.split('-').map(Number);data.answers[n]=v;data.missed=data.missed.filter(x=>x!==n);if(!isRight(questions[n-1]))data.missed.push(n);save();updateQuestion(n)
+ const [n,v]=t.answer.split('-').map(Number);saveResponse(n,v)
  }
  if('retry' in t){delete data.answers[t.retry];save();updateQuestion(+t.retry)}
  if('jump' in t)$(`[data-question="${t.jump}"]`)?.scrollIntoView({block:'start'})

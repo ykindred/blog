@@ -112,6 +112,8 @@ function indexResult(len,m){
  return treeGraphic(fileBlocks(len,m))+meters(`本例假设每一个逻辑块都有对应的物理块。${len} ÷ 512 向上取整得到 ${n}。一层索引用 ${single} 张表。两层索引用 ${root} 张总表和 ${leaf} 张分表。这种结构最多存 ${cap} 块数据，共 ${(cap*512).toLocaleString('en-US')} 字节。`,[['数据块',n],['索引块',ix],['数据区总块数',n+ix]])
 }
 function mountLabs(){
+ const worksheet=document.getElementById('worksheet')
+ if(worksheet)mountWorksheet(worksheet)
  document.querySelectorAll('[data-lab]').forEach(el=>{
  const name=el.dataset.lab,s={i:0,m:0,k:name==='jobs'?1:0}
  function rerender(keep){
@@ -127,7 +129,7 @@ function mountLabs(){
  el.addEventListener('click',e=>{
  const btn=e.target.closest('button');if(!btn)return
  const {step,mode,kind,open,size}=btn.dataset
- if(open!==undefined){el.querySelectorAll('details').forEach(d=>d.open=open==='1');return}
+ if(open!==undefined){el.querySelectorAll('.codeview>details').forEach(d=>d.open=open==='1');return}
  if(mode!==undefined){s.m=+mode;s.i=0;if(name==='index')s.len=undefined}
  if(kind!==undefined){s.k=+kind;s.i=0}
  if(step!==undefined)s.i=step==='reset'?0:Math.max(0,s.i+(+step))
@@ -142,4 +144,48 @@ function mountLabs(){
  })
  rerender()
  })
+}
+function mountWorksheet(el){
+ const heads=['状态','位置','优先数','停留秒数']
+ const choices=[['运行','就绪','高睡','低睡'],['内存','盘交换区'],['−50','90','100','101','102','101 或 102','103']]
+ const matrix=[
+  ['高睡','盘交换区','−50','0'],
+  ['就绪','内存','101 或 102','3'],
+  ['运行','内存','90','0']
+ ]
+ const why=[
+  ['A 等的那次读盘还没有结束。','你可以比较 A、B 各自能腾出的连续空间。','你可以回顾第 4 课，进程等待磁盘时会用哪个优先数？','你先判断 A 的位置是否改变。'],
+  ['题目问的是 C 刚获选的那一刻。B 此时还在等设备吗？','你可以检查系统有没有移动 B。','题目只给了 B 原先的优先数。你可以检查 p_cpu 增加 10 后，除以 16 的商是否只有一种可能。','这段时间里，时钟经过了几个整秒？'],
+  ['题目指定了这一刻谁在使用处理器。','一个进程必须先到哪里，才能使用处理器？','C 还没做完系统调用的下半段，它刚醒来时会沿用哪个数？','你先判断 C 的位置是否改变。']
+ ]
+ el.innerHTML=`<form class="workpad"><strong>我来填状态表</strong><p>你可以先判断谁在运行，再填位置。最后两列分别记录优先数和 p_time。题目如果允许两个优先数，你就选包含两个数的那一项。</p><div class="workhead"><span>进程</span>${heads.map(h=>`<span>${h}</span>`).join('')}</div>${matrix.map((row,i)=>{
+  const who='ABC'[i]
+  return `<div class="workrow"><b>${who}</b>${row.map((_,j)=>{
+   const key='swap-'+i+'-'+j,attrs=`aria-label="${who} 的${heads[j]}" data-note="${key}"`,v=data.notes[key]||''
+   return `<label><span>${heads[j]}</span>${j===3?`<input type="text" inputmode="numeric" placeholder="秒" maxlength="3" ${attrs} value="${esc(v)}">`:`<select ${attrs}><option value="">请选择</option>${choices[j].map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`}<small></small></label>`
+  }).join('')}</div>`
+ }).join('')}<div class="workactions"><button type="submit" class="btn primary">核对表格</button><button type="button" class="btn outline" data-emptytable>重新填写</button></div><div role="status" aria-live="polite"></div></form>`
+ const form=el.querySelector('form'),fields=Array.from(form.querySelectorAll('[data-note]')),status=form.querySelector('[role=status]')
+ const clearCheck=x=>{x.removeAttribute('aria-invalid');x.nextElementSibling.textContent='';status.textContent=''}
+ form.addEventListener('input',e=>clearCheck(e.target))
+ form.querySelector('[data-emptytable]').onclick=()=>{
+  fields.forEach(x=>{x.value='';delete data.notes[x.dataset.note];clearCheck(x)})
+  save();fields[0].focus()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  let firstMiss,firstHint,right=0,blank=0
+  fields.forEach((x,k)=>{
+   const i=Math.floor(k/4),j=k%4,v=x.value.normalize('NFKC').trim()
+   const ok=v===matrix[i][j]||(j===3&&/^\d+$/.test(v)&&+v===+matrix[i][j])
+   if(!v)blank++
+   if(ok)right++
+   else if(v&&!firstHint)firstHint=`${'ABC'[i]} 的${heads[j]}　${why[i][j]}`
+   if(!ok&&!firstMiss)firstMiss=x
+   x.nextElementSibling.textContent=ok?'✓ 正确':v?'待修改':'未填'
+   x.setAttribute('aria-invalid',String(!ok))
+  })
+  status.textContent=right===12?'你填对了全部 12 格。你可以再说说，为什么 B 的优先数有两个可能值？':`你填对了 ${right} 格。${blank?'表中还有 '+blank+' 格没有填。':''}${firstHint||''}`
+  if(firstMiss&&firstMiss.getBoundingClientRect().top<70)firstMiss.scrollIntoView({block:'center'})
+ }
 }
