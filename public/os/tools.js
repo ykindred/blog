@@ -59,6 +59,7 @@ function searchList(query){
 function openDialog(title,html,large=false){
  popup.className=large?'large':''
  popup.innerHTML=`<div class="pophead"><h2>${title}</h2><button data-exit aria-label="关闭">${svg('close')}</button></div><div class="popbody">${html}</div>`
+ stopTrace()
  if(!popup.open)popup.showModal()
  popup.querySelector('.popbody').scrollTop=0
 }
@@ -70,9 +71,9 @@ function showPop(what){
  if(what==='saved')openDialog('我的收藏',lessons.filter(l=>fav(l.id)).map(courseRow).join('')||`<div class="empty">${svg('bookmark')}<h3>你还没有收藏课程</h3><p>你可以在每一课的标题上方收藏本课，稍后回到这里继续读。</p>${btn('learn/'+nextLesson(),'去读一课')}</div>`)
  if(what==='toc')openDialog('课程目录',lessons.map(courseRow).join(''))
  if(what==='review')openDialog('考前速记',listItems(sheets))
- if(what==='code')openDialog('源码注释练习',`<p>每组开头都有“我来写注释”。你可以先解释其中 3 行代码，再展开参考解释。下方的代码表还提供了逐行注释。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
+ if(what==='code')openDialog('源码动画与注释',`<p>第 3、4 课的动画会逐行显示代码和运行结果。你可以先跟着默认情景走一遍，再换一种情况。每组的“我来写注释”都留了 3 行让你自己解释。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
  const lesson=lessons.find(l=>l.content.some(x=>x[1].includes(`data-lab="${nm}"`)))
- return `<a class="entry" href="#learn/${lesson.id}/${nm}"><b>${t}</b><small>${v.length} 组语句 ${svg('right')}</small><p>课件 ${ln.replace(':',' · 第 ')} 页</p></a>`
+ return `<a class="entry" href="#learn/${lesson.id}/${nm}"><b>${t}</b><small>${v.length} 行${traceLessons[nm]?' · '+traceRuns[nm].length+' 种情景':''} ${svg('right')}</small><p>课件 ${ln.replace(':',' · 第 ')} 页</p></a>`
  }).join(''))
  if(what==='sources')openReferences()
  if(what==='outline')openDialog('今年考纲划了哪些范围？',`<p>课程采用 Unix V6++ 的实现。你可以按下面的要求分配复习时间。</p>`+listItems([

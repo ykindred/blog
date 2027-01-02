@@ -11,22 +11,6 @@ const labdata={
  ['运行','A','调度程序选中 A，A 终于能使用读到的文字。'],
  ['就绪','B','A 还有事要做。它还具备运行条件，只需要重新排队。']
  ]],
- stack:['一次从用户态进入的中断',['应用运行','硬件压栈','入口保护','处理事件','入口恢复','中断返回'],[
- ['用户态',0,'应用正在使用用户栈。处理器还没有为本次中断写入核心栈。'],
- ['核心态',1,'硬件切到当前进程的核心栈，写入返回应用需要的五项信息。'],
- ['核心态',2,'入口代码把剩下的寄存器放在更靠近栈顶的位置。'],
- ['核心态',3,'处理函数使用自己的栈帧。下面的两片记录仍然保留。'],
- ['核心态',1,'处理函数已返回。本例没有调度请求，入口恢复通用寄存器，撤掉自己的栈帧。'],
- ['用户态',0,'IRET 取回最初的记录。应用从保存的指令位置继续。']
- ]],
- read:['A 只想读一个字节',['发出请求','A 睡眠','B 响应中断','系统重选','A 收尾','返回应用'],[
- ['A','上半段','就绪','A 从用户态进入内核。内核准备好缓存块，向硬盘发命令。'],
- ['B','SSLEEP · −50','运行','A 记录等待原因和优先数，保存核心栈位置。B 得以继续算数。'],
- ['B','SRUN · −50','处理中断','硬盘读完了。B 执行处理程序唤醒 A，RunRun 从 0 变成 1。'],
- ['0 号','就绪 · −50','就绪 · 100','B 在返回用户态前调用 Swtch。0 号进程比较优先数，选中 A。'],
- ['A','下半段','就绪','A 从自己的 Swtch 返回，接着从 Sleep 返回。它把缓存中的目标字节复制到应用提供的位置。'],
- ['重选','优先数 ≥ 100','就绪 · 100','A 用 SetPri 改回应用级优先数。它在返回用户态前可能再次让出处理器，实际获选者取决于当时的比较结果。']
- ]],
  timer:['上届试卷 · 三个进程共用一个闹钟',['第 1000 秒','第 1010 秒','第 1020 秒','第 1030 秒','逐个复查','第 1100 秒','第 1110 秒'],[
  [1100,'睡到 1100','尚未设置','尚未设置','A 请求睡 100 秒。旧时刻已经无效，所以 A 登记 1100。'],
  [1100,'睡到 1100','睡到 1110','尚未设置','B 请求睡 100 秒。1110 比 1100 晚，B 保留原先的 tout。'],
@@ -92,6 +76,10 @@ return `<div class="labtop"><strong>${title}</strong><small>${i+1} / ${total}</s
 function panel(name,s){
  const i=s.i, m=s.m
  if(name==='service')return serviceTime(s)
+ if(traceRuns[name]){
+  const link=traceLessons[name]?.ref
+  return tracePanel(name,link?fileLink(link):'')
+ }
  if(annotations[name]){
  const [title,link,lines]=annotations[name]
  return `<div class="labtop"><strong>${title}</strong>${fileLink(link)}</div><p class="codelead">${esc(codeLead[name])}</p><div class="codesub">这份练习节选了课件中的代码，并合并了部分语句。你可以先口述注释，再点开每行核对。</div>${explainCode(name)}<div class="codebar"><button data-open="1">展开全部注释</button><button data-open="0">遮住全部注释</button></div><div class="codeview">${lines.map(([x,y],k)=>`<details><summary><small>${String(k+1).padStart(2,'0')}</small><code>${esc(x)}</code>${svg('down')}</summary><p>${y}</p></details>`).join('')}</div>`
@@ -106,10 +94,7 @@ function panel(name,s){
  if(name==='state'){
  const item=(x,y,w,k)=>`<g><rect x="${x}" y="${y}" width="${w}" height="42" rx="7" fill="${k===r[0]?'#12624e':'#fff'}" stroke="#498576"/><text x="${x+w/2}" y="${y+27}" font-size="17" font-weight="700" fill="${k===r[0]?'white':'#194039'}">${k}</text></g>`
  plot=`<svg viewBox="0 0 440 185" class="states" role="img" aria-label="进程 A 目前${r[0]}"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#508174"/></marker></defs><g stroke="#508174" fill="none" stroke-width="1.6" marker-end="url(#ar)"><path d="M112 38 H325"/><path d="M325 56H112"/><path d="M365 69V151H270"/><path d="M170 151H70V69"/></g><g font-size="14" text-anchor="middle" fill="#315950"><text x="220" y="28">系统选中 A</text><text x="220" y="77">A 用完时间片</text><text x="126" y="124">系统唤醒 A</text><text x="313" y="124">A 等数据</text>${item(22,26,90,'就绪')}${item(325,26,90,'运行')}${item(170,130,100,'阻塞')}</g></svg><div class="center">${tag('A 的状态 · '+r[0])} ${tag('处理器 · '+r[1])}</div>`
- }else if(name==='stack'){
- plot=`<div class="stack">${['处理函数的栈帧','pt_regs · 通用寄存器等','pt_context · 硬件返回记录'].map((t,k)=>`<div class="${3-k<=r[1]?'on':''}">${3-k<=r[1]?t:'空位'}</div>`).join('')}</div><div class="center">${tag('当前 · '+r[0])} ${tag('核心栈 · '+r[1]+' 层示意')}</div>`
- }else if(name==='read')plot=meters('',[['正在使用处理器',r[0]],['进程 A',r[1]],['进程 B',r[2]]])
- else if(name==='timer')plot=alarmPicture(i)+meters('',[['公共 tout',r[0]],['A',r[1]],['B',r[2]],['C',r[3]]])
+ } else if(name==='timer')plot=alarmPicture(i)+meters('',[['公共 tout',r[0]],['A',r[1]],['B',r[2]],['C',r[3]]])
  else if(name==='fork')plot=`<div class="center">${tag('原进程 · i = 10')}<div class="splitline">↙　　　　　↘</div></div>`+meters('',[['父进程',r[0]],['子进程',r[1]]])
  else if(name==='swap')plot=shapeSwap(i)+meters('',[['处理器',r[0]],['P1 · 40 KB',r[1]],['P2 · 30 KB',r[2]],['P3 · 30 KB',r[3]]])
  else if(name==='path')plot=cells(['根目录<br>1 号','usr<br>56 号','ast<br>30 号','Jerry<br>80 号'],r[1])+`<div class="center">${tag('累计读盘 '+r[0]+' 次')}</div>`

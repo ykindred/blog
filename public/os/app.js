@@ -46,7 +46,7 @@ function progress(){
 }
 function home(){
  const d=data.day,first=nextLesson(),started=!!data.done.length||Object.keys(data.answers).length||data.recent>1
- const links=[['list','术语速查','dict'],['layers','源码注释练习','code'],['file','考前速记','review'],['folder','资料索引','sources']]
+ const links=[['list','术语速查','dict'],['layers','源码动画与注释','code'],['file','考前速记','review'],['folder','资料索引','sources']]
  return `<section class="hero"><div class="heroart"><img src="desk.svg?v=82c831452503" alt="" width="510" height="282" fetchpriority="high"></div><div class="herotext"><div class="herokicker"><span class="utilchip">UNIX V6++</span>同济大学 <i></i> 2026 / 2027 学年</div>
  <h1>操作系统<span>期末复习</span></h1>
  <p>你每天学 6 课。每课有 3 道基础题和 5 道选做题。</p>
@@ -112,6 +112,7 @@ function lessonView(l){
  const sectionNames=l.content.map(v=>v[0]).concat(['随堂自测','配套视频与出处'])
  return `<div class="reading">${sidebar(id)}<article class="article"><div class="articlebar">${lessonNav(id)}<a class="crumb" href="#home">${dayLabel(l.day)} ${svg('right')} 第 ${pad(id)} 课</a><div class="flexend"><button type="button" class="btn quiet" data-font aria-label="切换字号">Aa</button>${bookmarkBtn(id)}</div></div>
  <h1>${l.title}</h1><div class="lead">${l.sub} <i></i> ${svg('clock')} ${l.min} 分钟</div><nav class="miniindex">${sectionNames.map((t,n)=>`<a href="#learn/${id}/s${n}">${t}</a>`).join('')}</nav>
+ ${traceIntro(id)}
  ${l.content.map(([h,b],n)=>`<section id="s${n}" class="chapter"><h2><i>${pad(n+1)}</i>${h}</h2>${b.split('¶').map(s=>s.trim()?s.startsWith('<')?s:`<p>${s}</p>`:'').join('')}</section>`).join('')}
  <section id="s${l.content.length}" class="chapter"><h2>随堂自测</h2>${lessonPractice(id)}</section>
  <section class="chapter" id="s${l.content.length+1}"><h2>配套视频与出处</h2><p class="muted">视频讲通用原理。本课的数字、代码和特殊规则以老师的课件为准。</p>${l.vids.map(videoCard).join('')}<div class="sources">${l.links.map(v=>fileLink(v)).join('')}</div></section>
