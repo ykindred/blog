@@ -34,14 +34,14 @@ function modelKeywordsForSearch(){return {
 }}
 function matchingModels(query){
  const modelKeywords=modelKeywordsForSearch()
- return Object.values(modelList).filter(m=>normalized(m.title+m.lead+m.source+modelKeywords[m.id]).includes(query)).sort((a,b)=>a.lesson-b.lesson).map(m=>`<a class="entry" href="#learn/${m.lesson}/${m.id}"><b>${m.title}</b><small>图解 · 第 ${m.lesson} 课 ${svg('right')}</small><p>${m.lead}</p></a>`).join('')
+ return Object.values(modelList).filter(m=>normalized(m.title+m.lead+m.source+(modelKeywords[m.id]||m.keywords||'')).includes(query)).sort((a,b)=>a.lesson-b.lesson).map(m=>`<a class="entry" href="#learn/${m.lesson}/${m.id}"><b>${m.title}</b><small>${m.practice?'推演':'图解'} · 第 ${m.lesson} 课 ${svg('right')}</small><p>${m.lead}</p></a>`).join('')
 }
 function modelDirectory(){
- return '<p>你可以从任意一张图开始。每张图都配有例子，你可以改动数据，看看结论从哪一步开始变化。图下的文件名和行号对应 Unix V6++ V1 源码。</p>'+matchingModels('')
+ return '<p>你可以按课次选图。交互图解让你改动数据，章末推演让你根据变化预测下一步。图下的文件名和行号对应 Unix V6++ V1 源码。</p>'+matchingModels('')
 }
 function modelPanel(name){
  const m=modelList[name],s=m.initial()
- return `<div class="mx-head"><span>交互图解 · ${pad(m.lesson)}</span><button type="button" data-mreset>${svg('reset')}重置</button></div><h3 class="mx-title">${m.title}</h3><p class="mx-lead">${m.lead}</p>`+
+ return `<div class="mx-head"><span>${m.practice?'章末推演':'交互图解'} · ${pad(m.lesson)}</span><button type="button" data-mreset>${svg('reset')}重置</button></div><h3 class="mx-title">${m.practice?'你来推下一步':m.title}</h3><p class="mx-lead">${m.lead}</p>`+
  m.ranges.map(([id,label,low,high,unit])=>`<label class="mx-range"><span>${label}<output>${s[id]}${unit}</output></span><input type="range" data-mrange="${id}" min="${low}" max="${high}" value="${s[id]}"></label>`).join('')+
  `<div class="mx-live" aria-live="polite" aria-atomic="false">${m.draw(s)}</div><div class="mx-foot">${m.source?`<span>${m.source}</span>`:''}<button data-pop="models">全部图解 ${svg('right')}</button></div>`
 }

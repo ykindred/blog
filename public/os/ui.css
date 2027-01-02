@@ -1118,6 +1118,16 @@ header{background:#fff}
 .mx-quiz button{text-align:left}
 @container(max-width:525px){.mx-struct{grid-template-columns:repeat(4,minmax(0,1fr))}.mx-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.mx-live :is(.mx-fields,.mx-struct) button:not(.mx-record){font-size:13px;padding:6px 8px}.mx-live .mx-struct button:nth-child(-n+2):not(.mx-record){padding-inline:0;font-size:12px}}
 .mx-same .mx-record{grid-template-columns:15% 19% 34% 32%}
+.case-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.case-jumps button:not(.mx-record){padding:7px 3px}
+.case-facts .mx-cell b{font-size:15px}
+.case-facts+.mx-quiz{margin-bottom:14px}
+@container (max-width:490px){
+ .case-jumps{grid-template-columns:1fr 1fr}
+ .case-facts .mx-grid{flex-direction:column}
+ .case-facts .mx-cell{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 10px;gap:12px}
+ .case-facts .mx-cell b{font-size:14px;text-align:right}
+}
 .backblog{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted);font-size:14px;min-height:35px}
 .backblog .icon{width:16px;height:16px}
 .backblog:hover{color:var(--green)}
