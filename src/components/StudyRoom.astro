@@ -1,40 +1,69 @@
 ---
 import { Icon } from "astro-icon/components";
 import { url } from "../utils/url-utils";
+
+const rooms = [
+    {
+        path: "/os/",
+        title: "操作系统期末自习室",
+        description: "两天复习 · 12 课精讲 · 36 道自测 · 往年真题",
+    },
+    {
+        path: "/ml/",
+        title: "机器学习期末自习室",
+        description: "三小时速成 · 24 章精读 · 90 分钟模考",
+    },
+];
 ---
 
-<!-- The study room has its own document, navigation and progress store. -->
-<a
-    href={url("/ml/")}
-    data-no-swup
-    aria-label="进入机器学习期末自习室"
-    class="study-room card-base group relative mb-4 flex items-center gap-3 md:gap-5 px-5 md:px-9 py-5 md:py-6"
->
-    <img src={url("/ml/mark.svg")} alt="" width="48" height="48" class="hidden min-[375px]:block w-9 h-9 sm:w-12 sm:h-12 shrink-0" />
-    <span class="relative z-10 flex flex-col gap-1.5">
-        <span class="text-90 font-bold text-xl md:text-2xl transition group-hover:text-[var(--primary)]">
-            机器学习期末自习室
+<!-- Each room has its own document, navigation and browser storage. -->
+{rooms.map(room => (
+    <a
+        href={url(room.path)}
+        data-no-swup
+        aria-label={`进入${room.title}`}
+        class="study-room card-base group relative mb-4 flex items-center gap-3 md:gap-5 px-5 md:px-9 py-5 md:py-6"
+    >
+        <img src={url(room.path + "mark.svg")} alt="" width="48" height="48" class="hidden min-[375px]:block w-9 h-9 sm:w-12 sm:h-12 shrink-0" />
+        <span class="relative z-10 flex flex-col gap-1.5">
+            <span class="text-90 font-bold text-xl md:text-2xl transition group-hover:text-[var(--primary)]">
+                {room.title}
+            </span>
+            <span class="text-75 text-sm md:text-base">
+                {room.description}
+            </span>
         </span>
-        <span class="text-75 text-sm md:text-base">
-            三小时速成 · 24 章精读 · 90 分钟模考
+        <svg class="contours" aria-hidden="true" viewBox="0 0 232 120" fill="none">
+            {room.path === "/os/" ? (
+                <g stroke="currentColor">
+                    {[28, 60, 92].map(y => (
+                        <path d={`M22 ${y} H210`} stroke-dasharray="3 5" opacity="0.32" />
+                    ))}
+                    {[[22,28,48],[70,60,56],[126,92,28],[154,28,32],[186,60,24]].map(([x,y,w]) => (
+                        <rect x={x} y={y - 10} width={w} height="20" rx="4" fill="currentColor" fill-opacity="0.12" stroke-opacity="0.65" />
+                    ))}
+                    <path d="M70 28V60H126V92H154V28H186V60" stroke-dasharray="3 4" opacity="0.55"/>
+                </g>
+            ) : (
+                <g>
+                    <g transform="rotate(-24 120 62)" stroke="currentColor" stroke-width="1.3">
+                        {[12, 24, 38, 54, 72, 92, 114].map(r => (
+                            <ellipse cx="120" cy="62" rx={r} ry={r * 0.54} opacity={0.55 - r / 280} />
+                        ))}
+                    </g>
+                    <path d="M36 42 79 83 86 59 105 69 108 61 120 62" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    {[[36,42],[79,83],[86,59],[105,69],[108,61],[120,62]].map(([x,y]) => (
+                        <circle cx={x} cy={y} r="3" fill="currentColor" />
+                    ))}
+                </g>
+            )}
+        </svg>
+        <span class="relative ml-auto flex shrink-0 items-center gap-1 rounded-xl p-2 md:pl-4 md:pr-3 md:py-3 bg-[var(--enter-btn-bg)] transition group-hover:bg-[var(--enter-btn-bg-hover)]">
+            <span class="hidden md:inline text-90 font-medium">进入自习室</span>
+            <Icon name="material-symbols:chevron-right-rounded" class="text-[var(--primary)] text-2xl transition-transform group-hover:translate-x-0.5" />
         </span>
-    </span>
-    <svg class="contours" aria-hidden="true" viewBox="0 0 232 120" fill="none">
-        <g transform="rotate(-24 120 62)" stroke="currentColor" stroke-width="1.3">
-            {[12, 24, 38, 54, 72, 92, 114].map(r => (
-                <ellipse cx="120" cy="62" rx={r} ry={r * 0.54} opacity={0.55 - r / 280} />
-            ))}
-        </g>
-        <path d="M36 42 79 83 86 59 105 69 108 61 120 62" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-        {[[36,42],[79,83],[86,59],[105,69],[108,61],[120,62]].map(([x,y]) => (
-            <circle cx={x} cy={y} r="3" fill="currentColor" />
-        ))}
-    </svg>
-    <span class="relative ml-auto flex shrink-0 items-center gap-1 rounded-xl p-2 md:pl-4 md:pr-3 md:py-3 bg-[var(--enter-btn-bg)] transition group-hover:bg-[var(--enter-btn-bg-hover)]">
-        <span class="hidden md:inline text-90 font-medium">进入自习室</span>
-        <Icon name="material-symbols:chevron-right-rounded" class="text-[var(--primary)] text-2xl transition-transform group-hover:translate-x-0.5" />
-    </span>
-</a>
+    </a>
+))}
 
 <style>
     .study-room {
