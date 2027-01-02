@@ -129,6 +129,7 @@ function mountLabs(){
  }
  el.addEventListener('click',e=>{
  const btn=e.target.closest('button');if(!btn)return
+ if(btn.hasAttribute('data-ref'))return
  const {step,mode,kind,open,size}=btn.dataset
  if(open!==undefined){el.querySelectorAll('.codeview>details').forEach(d=>d.open=open==='1');return}
  if(mode!==undefined){s.m=+mode;s.i=0;if(name==='index')s.len=undefined}

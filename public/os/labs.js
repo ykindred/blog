@@ -73,6 +73,24 @@ const pick=(vals,on,fn)=>`<div class="pick">${vals.map((x,i)=>`<button data-${fn
 function stepper(title,i,total,head,plot,desc,options='',back='上一步',next='下一步'){
 return `<div class="labtop"><strong>${title}</strong><small>${i+1} / ${total}</small></div>${options}<div class="plot">${plot}</div><div class="reason" aria-live="polite"><b>${head}</b>${desc}</div><div class="controls"><button data-step="-1" ${i===0?'disabled':''}>${svg('left')}${back}</button><button class="reset" data-step="reset" aria-label="回到第一步">${svg('reset')} 重置</button><button data-step="1" ${i===total-1?'disabled':''}>${next}${svg('right')}</button></div>`
 }
+const swapClockCases=[
+ [
+  ['T0 · 时钟打断用户程序','PA','盘上睡眠','等待任务','PA 在用户态执行应用。PB 的定时等待到期，时钟中断到来。你先判断处理器刚才处在哪种模式。'],
+  ['时钟处理程序唤醒两个进程','PA','盘上就绪','就绪','时钟打断了用户程序，所以内核可以做整秒检查。它唤醒 PB，发现 PB 还在盘上，又唤醒了在 RunOut 上睡眠的 0 号。'],
+  ['0 号先获选','0 号','盘上就绪','正在换入','PA 在回到用户态前交出处理器。0 号的优先数是 −100，它先获选。内存够用，它直接为 PB 申请空间。'],
+  ['PB 终于可以参加调度','0 号','内存就绪','完成换入','0 号把 PB 换回内存，设上 SLOAD 并清零停留时间。它找不到下一项任务，接着会在 RunOut 上睡下。'],
+  ['PB 接着完成 sleep','PB','内存运行','等待任务','0 号已经睡下。PB 先从上次暂停的地方继续，核对到期时刻。内核随后为 PB 重算优先数，PB 在回用户态前交出处理器。'],
+  ['两名进程轮流执行应用','PA、PB','内存就绪或运行','等待任务','PA 和 PB 随后轮流使用处理器。整个过程中，0 号没有换出任何进程。']
+ ],[
+  ['T1 · 时钟打断磁盘处理程序','PA','盘上睡眠','等待任务','PA 正在核心态处理磁盘中断。磁盘处理程序唤醒了 PX，并用 RunRun 提醒系统稍后重新调度。此时 PC 到期，时钟中断也来了。'],
+  ['PC 这一次没有醒','PA','盘上睡眠','等待任务','时钟处理程序发现它打断的是核心态的执行。它保留累计滴答，推迟整秒检查。PC 仍在睡，所以 0 号也没有新的换入任务。'],
+  ['PX 先获选','PX','盘上睡眠','等待任务','PA 处理完两层中断，在回到用户态前交出处理器。PX 已经在内存里，它先做完系统调用的下半段，随后与 PA 轮流执行应用。'],
+  ['时钟下一次打断用户程序','PA 或 PX','盘上就绪','就绪','这次时钟处理程序补做上次推迟的整秒检查，唤醒 PC。PC 仍在盘上，所以内核还要唤醒 0 号。'],
+  ['0 号换入 PC','0 号','内存就绪','完成换入','0 号获选后找到足够大的空闲区，直接把 PC 换入。它随后再查一遍，没有别的任务就回到 RunOut 上睡眠。'],
+  ['PC 接着完成 sleep','PC','内存运行','等待任务','0 号睡下后，PC 得到处理器。它先接着完成 sleep 的下半段，再恢复应用程序的优先数。'],
+  ['三名进程轮流执行应用','PA、PX、PC','内存就绪或运行','等待任务','PA、PX、PC 都可以运行应用程序。上一次整秒检查推迟了，所以 PC 比第一题里的 PB 多等了一次合适的时钟中断。']
+ ]
+]
 function panel(name,s){
  const i=s.i, m=s.m
  if(name==='service')return serviceTime(s)
@@ -80,9 +98,19 @@ function panel(name,s){
   const link=traceLessons[name]?.ref
   return tracePanel(name,link?fileLink(link):'')
  }
+ if(linework[name]){
+  const link=linework[name][1]
+  return lineworkPanel(name,fileLink(link))
+ }
  if(annotations[name]){
  const [title,link,lines]=annotations[name]
  return `<div class="labtop"><strong>${title}</strong>${fileLink(link)}</div><p class="codelead">${esc(codeLead[name])}</p><div class="codesub">这份练习节选了课件中的代码，并合并了部分语句。你可以先口述注释，再点开每行核对。</div>${explainCode(name)}<div class="codebar"><button data-open="1">展开全部注释</button><button data-open="0">遮住全部注释</button></div><div class="codeview">${lines.map(([x,y],k)=>`<details><summary><small>${String(k+1).padStart(2,'0')}</small><code>${esc(x)}</code>${svg('down')}</summary><p>${y}</p></details>`).join('')}</div>`
+ }
+ if(name==='swapClock'){
+  const steps=swapClockCases[m], [headline,owner,place,zero,reason]=steps[i]
+  return stepper('时钟到来前，PA 正在做什么？',i,steps.length,headline,
+    meters('',[['处理器',owner],[m?'PC 的状态':'PB 的状态',place],['0 号进程',zero]]),reason,
+    pick(['例 1 · 执行应用','例 2 · 处理中断'],m,'mode'))
  }
  if(name==='nest'){
  const r=nestData[m][i]

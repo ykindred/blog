@@ -724,6 +724,27 @@ header{background:#fff}
  :is(.chapter,.case .answer)>.tablearea:not(.triples) :is(th,td){overflow-wrap:anywhere;white-space:normal;min-width:0}
  :is(.chapter,.case .answer)>.tablearea:not(.triples) th:first-child:nth-last-child(2){width:34%}
 }
+.lab:has(.linegroup){margin:13px 0}
+.linegroup>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;line-height:1.5}
+.linegroup>summary::-webkit-details-marker{display:none}
+.linegroup>summary strong{color:var(--dark);font-size:16px}
+.linegroup>summary span{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap}
+.linegroup[open]>summary .icon{transform:rotate(180deg)}
+.linegroup .labtop{margin-bottom:10px;line-height:1.4}
+.linegroup .codebar{display:flex;flex-wrap:wrap;margin:12px 0}
+.linewrite{margin:0 7px 0 1px;width:16px;height:16px;accent-color:var(--green);vertical-align:-3px}
+.linewrite+label{cursor:pointer;color:var(--dark);font-weight:600}
+.linehelp{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.linecode{background:white}
+.linecode textarea{display:none;resize:vertical;border:1px solid #c9dbce;padding:8px 10px;margin:0 10px 12px;width:calc(100% - 20px);min-height:64px;font-size:16px;line-height:1.55;border-radius:8px}
+.linewrite:checked~.linecode textarea{display:block}
+.linecode details[open]+textarea{margin-top:10px}
+.linecode textarea+details{border-top:1px solid #e8eee8}
+.linecode details p{margin:0;line-height:1.8}
+.linegroup p{overflow-wrap:anywhere}
+@media(max-width:520px){.linecode code{font-size:13px}.linegroup>summary strong{font-size:15px}.linecode details p{padding:10px 12px}.linecode textarea{min-height:88px}}
+.note a[href^="#learn/"]{color:var(--green);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+[data-lab="swapClock"] .metrics strong{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 /* Sequential code lessons */
 .tm-shell{container-type:inline-size;--sea:#07684f;--blue:#276899;--slate:#193933;--mist:#ebf4ef;--pale:#f8faf9}
 .tm-shell .labtop{margin-bottom:10px}

@@ -41,8 +41,8 @@ const sheets=[
 ['例行调度','入口在先前为用户态且 RunRun 大于 0 时调用 Swtch。Select 从上次的下一格开始找。它选优先数最小的进程。数字相同时，它保留先遇到的那个。',4],
 ['时钟与到期','系统每秒计 60 拍，每次整秒更新给近期用量减 20，最低到 0。公共 tout 到期时，所有睡眠者醒来复查自己的 wakeTime。',5],
 ['嵌套','时钟优先于键盘，键盘优先于磁盘。下半段却按 −50、10、90 排序。内层返回核心态时，系统不执行例行调度。',6],
-['父子进程','fork 成功时父进程拿子编号，子进程拿 0。exec 成功会换程序。一次 wait 只回收一个已终止的孩子。',7],
-['盘交换区','系统先找连续空间，再找低睡或暂停进程，最后才看盘上满 3 秒、内存满 2 秒的高代价方案。',8],
+['父子进程','你逐句注释时要写清谁执行。fork 成功时，父进程得到子进程编号，子进程得到 0。exec 成功后，原程序的下一句不会执行。sleep 让调用者定时等待。exit 留下终止记录。父进程每次成功调用 wait 只收一份记录。',7],
+['盘交换区','你逐句注释时要分清唤醒和换入。唤醒把状态改成 SRUN，换入才把位置改成 SLOAD。0 号先找连续空间，再找低睡或暂停进程。高代价对换要求盘上满 3 秒、内存满 2 秒。',8],
 ['寻道与缓存','你把柱面号逐段相减取绝对值。部分写未命中时，系统先读旧块。写到块尾时，系统再发异步写。',10],
 ['混合索引','每张表容纳 128 个块号。课件的入口是 6、2、2，上届卷面是 8、1、1。你要把索引块和数据块分开计数。',11],
 ['目录与读写','搜索找到目标编号后就结束，open 还要取得目标节点。读写位置按实际传输量前移。写后长度取旧长度和写入终点中较大者。',12]
@@ -71,15 +71,16 @@ function showPop(what){
  if(what==='saved')openDialog('我的收藏',lessons.filter(l=>fav(l.id)).map(courseRow).join('')||`<div class="empty">${svg('bookmark')}<h3>你还没有收藏课程</h3><p>你可以在每一课的标题上方收藏本课，稍后回到这里继续读。</p>${btn('learn/'+nextLesson(),'去读一课')}</div>`)
  if(what==='toc')openDialog('课程目录',lessons.map(courseRow).join(''))
  if(what==='review')openDialog('考前速记',listItems(sheets))
- if(what==='code')openDialog('源码动画与注释',`<p>第 3、4 课的动画会逐行显示代码和运行结果。你可以先跟着默认情景走一遍，再换一种情况。每组的“我来写注释”都留了 3 行让你自己解释。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
+ if(what==='code')openDialog('源码动画与注释',`<p>第 3、4 课的动画会逐行显示代码和运行结果。第 7、8 课要求逐句注释。你可以勾选“我来写注释”，给每条语句写下解释，再点开代码核对。</p>`+Object.entries(annotations).map(([nm,[t,ln,v]])=>{
  const lesson=lessons.find(l=>l.content.some(x=>x[1].includes(`data-lab="${nm}"`)))
- return `<a class="entry" href="#learn/${lesson.id}/${nm}"><b>${t}</b><small>${v.length} 行${traceLessons[nm]?' · '+traceRuns[nm].length+' 种情景':''} ${svg('right')}</small><p>课件 ${ln.replace(':',' · 第 ')} 页</p></a>`
+ return `<a class="entry" href="#learn/${lesson.id}/${nm}"><b>${t}</b><small>${v.length} 行${traceLessons[nm]?' · '+traceRuns[nm].length+' 种情景':''} ${svg('right')}</small><p>${srcLabels[ln.split(':')[0]]||'课件 '+ln.split(':')[0]} · 第 ${ln.split(':')[1]} 页</p></a>`
  }).join(''))
  if(what==='sources')openReferences()
- if(what==='outline')openDialog('今年考纲划了哪些范围？',`<p>课程采用 Unix V6++ 的实现。你可以按下面的要求分配复习时间。</p>`+listItems([
+ if(what==='outline')openDialog('今年考纲划了哪些范围？',`<p>课程采用 Unix V6++ 的实现。老师已修订考纲第三、四项。第 7、8 课都要求逐句注释，都不要求代码填空。</p>`+listItems([
  ['调度理论 · 第 1、2 课','你要会画状态转换图，区分可剥夺和不可剥夺，并计算先来先服务、短作业优先和时间片轮转的结果。',1],
  ['中断与调度 · 第 3 至 6 课','考纲要求你能注释 Swtch、Select、Sleep、WakeUpAll 和中断入口，解释保存现场、时钟计时、定时等待及嵌套返回。基础题 7、8 值得重做。',3],
- ['进程控制与盘交换区 · 第 7、8 课','你要会用五个系统调用，并能推演基础题 12 的两张状态表。考纲没有要求逐句注释这部分代码。',7],
+ ['系统调用 · 第 7 课','老师要求你能在应用程序中使用 fork、exec、exit、wait、sleep，能给课件代码逐句注释。考试不要求代码填空。基础题 11、12 可以用来练习。',7],
+ ['盘交换区 · 第 8 课','老师要求你能给课件 3.4 的代码逐句注释，完全掌握情景分析例题。考试不要求代码填空。你可以先对照第 17、18 页的两种中断，再做基础题 12 的两张状态表。',8],
  ['外设管理 · 第 9、10 课','你要会优化寻道、计算缓存读写次数。旋转延迟优化和缓存队列操作细节不在要求内。',9],
  ['文件管理 · 第 11、12 课','你要会画文件系统的静态结构、打开关系，追踪目录搜索和五个文件调用。老师列出的星号题可以跳过。',11]
  ])+`<p class="muted">老师明确排除了异常处理和信号处理。去年试卷的分值只用于练习，不能推断今年的分值。</p><button class="btn soft" data-pop="sources">查看资料索引</button>`)
@@ -93,6 +94,8 @@ setInterval(tick,500)
 function showTarget(){
  if(route!=='learn'||!extra){window.scrollTo(0,0);return}
  const dest=[...app.querySelectorAll('[data-lab],.chapter,#worksheet')].find(e=>e.id===extra||e.dataset.lab===extra)
+ const group=dest?.querySelector('.linegroup')
+ if(group)group.open=true
  if(dest)dest.scrollIntoView({block:'start'})
 }
 function render(){
